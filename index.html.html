@@ -3,763 +3,1549 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>استيراد المطاعم - شاهين إكسبريس</title>
+<title>رصد — إدارة الجامعة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #0a010a; color: #fff; font-family: 'Segoe UI', sans-serif; min-height: 100vh; padding: 20px; }
-  h1 { color: #d4af37; text-align: center; margin-bottom: 5px; font-size: 1.5rem; }
-  .subtitle { text-align: center; color: #aaa; font-size: 12px; margin-bottom: 25px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; max-width: 1200px; margin: 0 auto 20px; }
-  .card { background: rgba(255,255,255,0.04); border: 1px solid rgba(212,175,55,0.3); border-radius: 14px; padding: 18px; transition: 0.3s; }
-  .card:hover { border-color: #d4af37; }
-  .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-  .card-icon { font-size: 2rem; }
-  .card-name { font-weight: bold; font-size: 1rem; color: #d4af37; }
-  .card-count { font-size: 11px; color: #aaa; margin-top: 2px; }
-  .sections { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
-  .sec-tag { background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.3); color: #d4af37; font-size: 10px; padding: 2px 8px; border-radius: 10px; }
-  .status { font-size: 11px; padding: 6px 10px; border-radius: 8px; text-align: center; display: none; margin-top: 8px; font-weight: bold; }
-  .status.pending  { display: block; background: rgba(241,196,15,0.15); color: #f1c40f; border: 1px solid #f1c40f; }
-  .status.success  { display: block; background: rgba(46,204,113,0.15); color: #2ecc71; border: 1px solid #2ecc71; }
-  .status.error    { display: block; background: rgba(231,76,60,0.15);  color: #e74c3c; border: 1px solid #e74c3c; }
-  .status.exists   { display: block; background: rgba(52,152,219,0.15); color: #3498db; border: 1px solid #3498db; }
-  .btn-all { display: block; width: 100%; max-width: 500px; margin: 0 auto 20px; padding: 16px; background: #d4af37; color: #000; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; }
-  .btn-all:hover { background: #f1d279; }
-  .btn-all:disabled { background: #555; color: #888; cursor: not-allowed; }
-  #summary { max-width: 500px; margin: 0 auto; background: rgba(255,255,255,0.04); border: 1px solid rgba(212,175,55,0.3); border-radius: 12px; padding: 15px; display: none; }
-  #summary h3 { color: #d4af37; margin-bottom: 10px; font-size: 14px; }
-  .sum-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
-  .sum-row:last-child { border: none; }
-  .ok  { color: #2ecc71; } .err { color: #e74c3c; } .skip { color: #3498db; }
+:root {
+  --g1:#0a2e1f; --g2:#0f4a32; --g3:#1a7a52; --g4:#22a06b; --g5:#2dd48a; --g6:#80efbe; --g7:#e0faf0;
+  --bg:#0d1f17; --bg2:#122a1e; --bg3:#162f22;
+  --card:#1a3828; --card2:#1f4030; --card3:#243d35;
+  --border:rgba(45,212,138,0.15); --border2:rgba(45,212,138,0.3); --border3:rgba(45,212,138,0.5);
+  --text1:#f0fdf7; --text2:#a7f3d0; --text3:#6ee7b7; --text4:#4ade80;
+  --muted:rgba(167,243,208,0.5);
+  --red:#f87171; --red-bg:rgba(248,113,113,0.1);
+  --amber:#fbbf24; --amber-bg:rgba(251,191,36,0.1);
+  --blue:#60a5fa; --blue-bg:rgba(96,165,250,0.1);
+  --purple:#c084fc; --purple-bg:rgba(192,132,252,0.1);
+  --font:'Cairo',sans-serif;
+  --r:10px; --rl:14px; --rxl:18px;
+  --shadow:0 4px 24px rgba(0,0,0,0.4);
+  --shadow-lg:0 8px 40px rgba(0,0,0,0.5);
+  --glow:0 0 20px rgba(34,160,107,0.2);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--text1);min-height:100vh;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--g3);border-radius:2px;}
+
+/* ── AUTH ── */
+.auth-bg{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(ellipse at 20% 50%,rgba(15,74,50,.6) 0%,transparent 60%),
+             radial-gradient(ellipse at 80% 20%,rgba(26,122,82,.3) 0%,transparent 50%),var(--bg);
+  position:relative;overflow:hidden;
+}
+.auth-bg::before{
+  content:'';position:absolute;inset:0;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 60px,rgba(45,212,138,0.03) 60px,rgba(45,212,138,0.03) 61px),
+                   repeating-linear-gradient(90deg,transparent,transparent 60px,rgba(45,212,138,0.03) 60px,rgba(45,212,138,0.03) 61px);
+  pointer-events:none;
+}
+.auth-orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;}
+.auth-orb.o1{width:400px;height:400px;background:rgba(34,160,107,.12);top:-100px;right:-100px;}
+.auth-orb.o2{width:300px;height:300px;background:rgba(15,74,50,.2);bottom:-50px;left:-80px;}
+.auth-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--rxl);
+  padding:40px;width:100%;max-width:440px;
+  box-shadow:var(--shadow-lg),inset 0 1px 0 rgba(45,212,138,0.1);
+  animation:fadeUp .5s ease;position:relative;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+.auth-logo{text-align:center;margin-bottom:28px;}
+.logo-ic{width:64px;height:64px;border-radius:16px;
+  background:linear-gradient(135deg,var(--g2),var(--g3));
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:800;color:white;margin-bottom:10px;
+  box-shadow:0 4px 20px rgba(34,160,107,.4);}
+.auth-logo h1{font-size:22px;font-weight:700;}
+.auth-logo p{font-size:12px;color:var(--muted);margin-top:3px;}
+.role-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(34,160,107,0.15);border:1px solid rgba(34,160,107,0.3);
+  color:var(--g5);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;
+  margin-top:8px;
+}
+
+/* FORM */
+.fg{margin-bottom:14px;}
+.lbl{display:block;font-size:12px;font-weight:500;color:var(--text3);margin-bottom:6px;}
+.lbl .req{color:var(--g5);margin-right:2px;}
+.inp{
+  width:100%;padding:11px 14px;background:var(--bg2);
+  border:1px solid var(--border);border-radius:var(--r);
+  color:var(--text1);font-family:var(--font);font-size:13px;
+  transition:all .2s;outline:none;
+}
+.inp:focus{border-color:var(--g4);box-shadow:0 0 0 3px rgba(34,160,107,.15);}
+.inp::placeholder{color:var(--muted);}
+select.inp{cursor:pointer;}
+select.inp option{background:var(--card);}
+.inp-icon{position:relative;}
+.inp-icon i{position:absolute;top:50%;transform:translateY(-50%);right:12px;color:var(--muted);font-size:12px;}
+.inp-icon .inp{padding-right:36px;}
+.pw-toggle{position:absolute;top:50%;transform:translateY(-50%);left:12px;cursor:pointer;color:var(--muted);font-size:12px;background:none;border:none;}
+
+.btn{width:100%;padding:12px;border:none;border-radius:var(--r);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-g{background:linear-gradient(135deg,var(--g2),var(--g4));color:white;}
+.btn-g:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(34,160,107,.4);}
+.btn-g:disabled{opacity:.6;transform:none;cursor:not-allowed;}
+.btn-o{background:var(--bg2);border:1px solid var(--border2);color:var(--text2);}
+.btn-o:hover{background:var(--card2);}
+.btn-sm{width:auto;padding:6px 14px;font-size:12px;}
+.btn-xs{width:auto;padding:4px 10px;font-size:11px;}
+.btn-red{background:var(--red-bg);border:1px solid rgba(248,113,113,.25);color:var(--red);}
+.btn-amber{background:var(--amber-bg);border:1px solid rgba(251,191,36,.25);color:var(--amber);}
+.btn-blue{background:var(--blue-bg);border:1px solid rgba(96,165,250,.25);color:var(--blue);}
+.btn-purple{background:var(--purple-bg);border:1px solid rgba(192,132,252,.25);color:var(--purple);}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* ── APP ── */
+#app{display:none;}
+.shell{display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sb{
+  width:240px;background:var(--card);border-left:1px solid var(--border);
+  position:fixed;top:0;right:0;bottom:0;z-index:100;
+  display:flex;flex-direction:column;transition:transform .3s;
+}
+.sb-top{padding:16px;border-bottom:1px solid var(--border);}
+.sb-brand{display:flex;align-items:center;gap:10px;}
+.sb-ic{
+  width:34px;height:34px;border-radius:10px;
+  background:linear-gradient(135deg,var(--g2),var(--g3));
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;color:white;flex-shrink:0;
+}
+.sb-brand-name{font-size:14px;font-weight:700;}
+.sb-brand-sub{font-size:10px;color:var(--muted);}
+.sb-univ{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;}
+.sb-univ-icon{
+  width:34px;height:34px;border-radius:9px;
+  background:rgba(34,160,107,0.15);border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;color:var(--g5);flex-shrink:0;
+}
+.sb-univ-name{font-size:11px;font-weight:600;}
+.sb-univ-role{font-size:10px;color:var(--muted);}
+.sb-nav{flex:1;padding:8px 6px;overflow-y:auto;}
+.sb-section{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:10px 10px 4px;}
+.ni{
+  display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;
+  cursor:pointer;font-size:12px;color:var(--muted);
+  border:none;background:none;width:100%;text-align:right;
+  font-family:var(--font);transition:all .15s;
+}
+.ni i{font-size:13px;width:16px;text-align:center;flex-shrink:0;}
+.ni:hover{background:var(--card2);color:var(--text2);}
+.ni.on{background:rgba(45,212,138,.12);color:var(--g5);font-weight:600;}
+.ni .badge{margin-right:auto;font-size:10px;background:var(--g4);color:white;padding:1px 7px;border-radius:10px;}
+.sb-foot{padding:8px 6px;border-top:1px solid var(--border);}
+.sb-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;}
+.sb-ov.vis{display:block;}
+
+/* MAIN */
+.main{margin-right:240px;flex:1;min-width:0;}
+.tb{
+  padding:12px 20px;background:var(--card);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+}
+.tb-title{font-size:14px;font-weight:700;}
+.tb-r{display:flex;align-items:center;gap:8px;}
+.hbg{display:none;width:32px;height:32px;border-radius:8px;background:var(--bg2);border:1px solid var(--border);align-items:center;justify-content:center;cursor:pointer;color:var(--text3);font-size:13px;}
+
+/* PAGES */
+.pg{display:none;padding:20px;}
+.pg.on{display:block;}
+
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:16px;}
+.sc .si{font-size:20px;margin-bottom:8px;}
+.sc .sv{font-size:28px;font-weight:800;line-height:1;}
+.sc .sl{font-size:10px;color:var(--muted);margin-top:4px;}
+.sc.cg .si,.sc.cg .sv{color:var(--g5);}
+.sc.cb .si,.sc.cb .sv{color:var(--blue);}
+.sc.ca .si,.sc.ca .sv{color:var(--amber);}
+.sc.cr .si,.sc.cr .sv{color:var(--red);}
+.sc.cp2 .si,.sc.cp2 .sv{color:var(--purple);}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:16px;margin-bottom:14px;}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.card-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px;}
+.card-title i{color:var(--g4);}
+.card-desc{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.tbl th{color:var(--muted);font-weight:500;padding:8px 12px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap;}
+.tbl td{padding:10px 12px;border-bottom:1px solid rgba(45,212,138,.06);color:var(--text2);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(--card2);}
+.tbl .actions{display:flex;gap:4px;flex-wrap:nowrap;}
+
+/* BADGE */
+.bd{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600;}
+.bd-g{background:rgba(45,212,138,.1);color:var(--g5);border:1px solid rgba(45,212,138,.2);}
+.bd-r{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.2);}
+.bd-a{background:rgba(251,191,36,.1);color:var(--amber);border:1px solid rgba(251,191,36,.2);}
+.bd-b{background:rgba(96,165,250,.1);color:var(--blue);border:1px solid rgba(96,165,250,.2);}
+.bd-p{background:rgba(192,132,252,.1);color:var(--purple);border:1px solid rgba(192,132,252,.2);}
+
+/* MODAL */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center;padding:16px;}
+.ov.show{display:flex;}
+.modal{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--rxl);
+  padding:24px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;
+  animation:fadeUp .3s ease;
+}
+.modal-lg{max-width:700px;}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.modal-title{font-size:15px;font-weight:700;}
+.modal-close{width:28px;height:28px;border-radius:7px;background:var(--bg2);border:1px solid var(--border);color:var(--muted);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{color:var(--red);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+
+/* SEARCH */
+.search-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.search-bar .inp{flex:1;min-width:180px;}
+.search-bar select.inp{width:auto;min-width:130px;}
+
+/* AVATAR */
+.av{
+  width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--g3),var(--g4));
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:white;flex-shrink:0;
+}
+.av img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+
+/* TOGGLE */
+.toggle{display:flex;align-items:center;gap:8px;cursor:pointer;}
+.toggle-track{width:36px;height:20px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;position:relative;transition:background .2s;}
+.toggle-track.on{background:var(--g4);border-color:var(--g4);}
+.toggle-thumb{width:14px;height:14px;background:white;border-radius:50%;position:absolute;top:2px;right:2px;transition:right .2s;}
+.toggle-track.on .toggle-thumb{right:18px;}
+
+/* INFO ROW */
+.info-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);}
+.info-row:last-child{border-bottom:none;}
+.info-label{font-size:11px;color:var(--muted);min-width:100px;}
+.info-value{font-size:12px;font-weight:500;}
+
+/* STEPS */
+.steps{display:flex;gap:0;margin-bottom:20px;}
+.step{flex:1;text-align:center;position:relative;}
+.step:not(:last-child)::after{content:'';position:absolute;top:14px;left:-50%;width:100%;height:2px;background:var(--border);}
+.step.done::after,.step.active::after{background:var(--g3);}
+.step-dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-size:11px;font-weight:700;position:relative;z-index:1;}
+.step.done .step-dot{background:var(--g3);border-color:var(--g3);color:white;}
+.step.active .step-dot{border-color:var(--g5);color:var(--g5);background:rgba(45,212,138,.1);}
+.step-label{font-size:10px;color:var(--muted);}
+.step.active .step-label{color:var(--g5);}
+
+/* PAGE HEADER */
+.ph{margin-bottom:18px;}
+.ph h2{font-size:18px;font-weight:700;}
+.ph p{font-size:12px;color:var(--muted);margin-top:3px;}
+.ph-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+
+/* TABS */
+.tabs{display:flex;gap:4px;background:var(--bg2);border-radius:var(--r);padding:4px;margin-bottom:16px;overflow-x:auto;}
+.tab{padding:7px 14px;border-radius:7px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;border:none;background:none;font-family:var(--font);transition:all .2s;white-space:nowrap;}
+.tab.on{background:var(--g3);color:white;}
+
+/* PROGRESS */
+.prog-bar{height:6px;background:var(--bg2);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--g3),var(--g5));border-radius:3px;transition:width .3s;}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty i{font-size:32px;margin-bottom:10px;display:block;opacity:.5;}
+.empty p{font-size:12px;}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;left:24px;z-index:500;
+  padding:12px 18px;border-radius:var(--r);font-size:12px;font-weight:500;
+  display:flex;align-items:center;gap:8px;min-width:200px;max-width:360px;
+  transform:translateY(20px);opacity:0;transition:all .3s;pointer-events:none;
+}
+.toast.show{transform:none;opacity:1;}
+.toast-s{background:#1a4d3a;border:1px solid rgba(45,212,138,.3);color:var(--g5);}
+.toast-e{background:#3d1f1f;border:1px solid rgba(248,113,113,.3);color:var(--red);}
+.toast-i{background:var(--card);border:1px solid var(--border);color:var(--text2);}
+
+/* QUICK STAT CARD */
+.qsc{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--rl);
+  padding:14px 16px;display:flex;align-items:center;gap:12px;
+}
+.qsc-icon{
+  width:42px;height:42px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+}
+.qsc-val{font-size:22px;font-weight:800;line-height:1;}
+.qsc-label{font-size:10px;color:var(--muted);margin-top:2px;}
+
+/* ACTIVITY LOG */
+.al-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.al-item:last-child{border-bottom:none;}
+.al-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.al-dot.add{background:var(--g5);}
+.al-dot.edit{background:var(--amber);}
+.al-dot.del{background:var(--red);}
+.al-text{font-size:11px;line-height:1.5;}
+.al-time{font-size:10px;color:var(--muted);margin-top:2px;}
+
+/* PERMISSION CARD */
+.perm-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:8px;}
+.perm-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.perm-label{font-size:12px;font-weight:600;}
+.perm-items{display:flex;flex-wrap:wrap;gap:6px;}
+.perm-item{
+  font-size:10px;padding:3px 8px;border-radius:6px;cursor:pointer;
+  background:var(--bg);border:1px solid var(--border);color:var(--muted);transition:all .15s;
+}
+.perm-item.on{background:rgba(34,160,107,.15);border-color:var(--border2);color:var(--g5);}
+
+/* GPS */
+.gps-mini{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:4px;}
+.gps-mini i{color:var(--g4);}
+
+/* SEMESTER SELECTOR */
+.sem-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.sem-pill{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:500;border:1px solid var(--border);color:var(--muted);cursor:pointer;background:none;font-family:var(--font);transition:all .15s;}
+.sem-pill.on{background:var(--g4);border-color:var(--g4);color:white;}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sb{transform:translateX(240px);}
+  .sb.open{transform:none;}
+  .sb-ov{display:none !important;}
+  .sb-ov.vis{display:block !important;}
+  .main{margin-right:0;}
+  .hbg{display:flex;}
+  .form-row,.form-row-3{grid-template-columns:1fr;}
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+}
 </style>
 </head>
 <body>
 
-<h1>🦅 استيراد المطاعم — شاهين إكسبريس</h1>
-<p class="subtitle">92 مطعم جاهزة للإضافة — 7 مطاعم بمنيو كامل + 85 مطعم جديد</p>
-
-<button class="btn-all" id="mainBtn" onclick="importAll()">➕ إضافة جميع المطاعم الآن</button>
-
-<div class="grid" id="cardsGrid"></div>
-
-<div id="summary">
-  <h3>📊 ملخص الاستيراد</h3>
-  <div id="sumContent"></div>
-</div>
-
-<script>
-const SB_URL = "https://ricoslplbhphydhtrufe.supabase.co";
-const SB_KEY = "sb_publishable_k6LgEuwPLdCsBMCFC12wfQ_BSOJotuw";
-const _client = supabase.createClient(SB_URL, SB_KEY);
-
-// ======================================================
-// بيانات المطاعم السبعة كاملة
-// ======================================================
-const RESTAURANTS = [
-
-  // ==================== 1. زيدو تشيكن ====================
-  {
-    name: 'زيدو تشيكن',
-    icon: '🍗',
-    branch: 'الفرع الرئيسي',
-    logo: '',
-    delivery_fee: 5000,
-    open_time: '10:00',
-    close_time: '24:00',
-    contract: '',
-    profit_percent: 10,
-    maps_url: '',
-    specialty_type: 'restaurant',
-    profit_history: [],
-    restaurant_menu: [
-      { type:'cat', id:'cat_burger',     name:'البرغر',        icon:'🍔' },
-      { type:'cat', id:'cat_broasted',   name:'البروستد',      icon:'🍗' },
-      { type:'cat', id:'cat_shawarma',   name:'الشاورما',      icon:'🥙' },
-      { type:'cat', id:'cat_sandwich',   name:'السندويش',      icon:'🥪' },
-      { type:'cat', id:'cat_meals',      name:'الوجبات',       icon:'🍱' },
-      { type:'cat', id:'cat_appetizers', name:'المقبلات',      icon:'🥗' },
-      { type:'cat', id:'cat_drinks',     name:'المشروبات',     icon:'🥤' },
-
-      { type:'item', cid:'cat_burger', n:'برغر دجاج',            p:0,      img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_burger', n:'برغر لحم',             p:40000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_burger', n:'أو ماي تشيز',          p:0,      img:'', desc:'قطعتان من الدجاج', extras:'' },
-      { type:'item', cid:'cat_burger', n:'بيغ ماك لحم',          p:50000,  img:'', desc:'قطعتان من اللحم', extras:'' },
-      { type:'item', cid:'cat_burger', n:'كينغ تشيز',            p:33000,  img:'', desc:'قطعة دجاج مقلي', extras:'' },
-      { type:'item', cid:'cat_burger', n:'كينغ تشيز دبل',        p:43000,  img:'', desc:'قطعتان من الدجاج', extras:'' },
-      { type:'item', cid:'cat_burger', n:'كينغ تشيز دبل أب',     p:51000,  img:'', desc:'قطعتان من الدجاج', extras:'' },
-
-      { type:'item', cid:'cat_broasted', n:'فروج بروستد',         p:0,      img:'', desc:'', extras:'نص / كامل' },
-      { type:'item', cid:'cat_broasted', n:'وجبة دبوس بروستد',    p:0,      img:'', desc:'دبابيس الدجاج', extras:'' },
-
-      { type:'item', cid:'cat_shawarma', n:'سندويش شاورما',        p:0,      img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'وجبة شاورما',          p:0,      img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'شاورما وزن',           p:0,      img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'طوشكا شاورما',         p:55000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'شاورما بيرق',          p:15000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'سندويش شاورما مع جبنة',p:30000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'شاورما مكسيكي',        p:30000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'وجبة شاورما مكسيكي',   p:42000,  img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_sandwich', n:'سندويش سبايسي',        p:0,      img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش سبايسي صغير',   p:29000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش كريسبي',        p:0,      img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش كريسبي صغير',   p:28000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش شيش',           p:33000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش زنجر',          p:33000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش زنجر صغير',     p:33000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش إسكالوب',       p:38000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش ناغيت',         p:38000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش فيليه',         p:38000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش فرانسيسكو',     p:38000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويشة فاهيتا',       p:38000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش مكسيكانو',      p:38000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش بطاطا',         p:0,      img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش إسكالوب صغير',  p:29000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويشة سمك هامور',    p:35000,  img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_meals', n:'وجبة سبايسي',            p:0,      img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة كريسبي',            p:0,      img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة إسكالوب',           p:0,      img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة زنجر',              p:60000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة شيش',               p:0,      img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة فيليه',             p:0,      img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة ناغيت',             p:0,      img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة فرانسيسكو',         p:0,      img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة فاهيتا',            p:0,      img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة مكسيكانو',          p:0,      img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة كيلو مشكل',         p:125000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة سمك هامور',         p:0,      img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_appetizers', n:'صحن بطاطا',          p:0,      img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'علبة كريم ثوم ميدي', p:2500,   img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'صحن مخلل',           p:3000,   img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'علبة مايونيز',       p:2500,   img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'ربطة خبز',           p:10000,  img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_drinks', n:'بيبسي تنك',             p:9000,   img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'بيبسي لتر',             p:11000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'لبن عيران',             p:5000,   img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'بيبسي طوشي',            p:6500,   img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'بيبسي جامبو',           p:20000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'سفن أب',                p:11000,  img:'', desc:'', extras:'' },
-    ]
-  },
-
-  // ==================== 2. دومينوز شاورما ====================
-  {
-    name: 'دومينوز شاورما',
-    icon: '🥙',
-    branch: 'الفرع الرئيسي',
-    logo: '',
-    delivery_fee: 5000,
-    open_time: '10:00',
-    close_time: '24:00',
-    contract: '',
-    profit_percent: 10,
-    maps_url: '',
-    specialty_type: 'restaurant',
-    profit_history: [],
-    restaurant_menu: [
-      { type:'cat', id:'cat_shawarma', name:'الشاورما', icon:'🥙' },
-      { type:'cat', id:'cat_drinks',   name:'المشروبات', icon:'🥤' },
-
-      { type:'item', cid:'cat_shawarma', n:'سندويش شاورما دجاج',   p:0,    img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'وجبة شاورما دجاج',     p:0,    img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'شاورما دجاج بالوزن',   p:0,    img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_drinks', n:'بيبسي تنك', p:7000, img:'', desc:'', extras:'' },
-    ]
-  },
-
-  // ==================== 3. الغاوي ====================
-  {
-    name: 'الغاوي',
-    icon: '🍽️',
-    branch: 'الفرع الرئيسي',
-    logo: '',
-    delivery_fee: 5000,
-    open_time: '10:00',
-    close_time: '24:00',
-    contract: '',
-    profit_percent: 10,
-    maps_url: '',
-    specialty_type: 'restaurant',
-    profit_history: [],
-    restaurant_menu: [
-      { type:'cat', id:'cat_oriental',   name:'مأكولات شرقية',  icon:'🫕' },
-      { type:'cat', id:'cat_meals',      name:'الوجبات',        icon:'🍱' },
-      { type:'cat', id:'cat_sandwich',   name:'السندويش',       icon:'🥪' },
-      { type:'cat', id:'cat_appetizers', name:'المقبلات',       icon:'🥗' },
-      { type:'cat', id:'cat_falafel',    name:'الفلافل',        icon:'🧆' },
-      { type:'cat', id:'cat_drinks',     name:'المشروبات',      icon:'🥤' },
-
-      { type:'item', cid:'cat_oriental', n:'كمية مقلية باللحم الغنم',  p:6000,   img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_oriental', n:'كمية مشوية باللحم الغنم',  p:8000,   img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_oriental', n:'منسف نصف فروج',            p:90000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_oriental', n:'منسف عليه الفروجين',       p:400000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_oriental', n:'وجبة فخد',                 p:45000,  img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_meals', n:'وجبة اسكالوب',  p:45000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة شيش',      p:45000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة زنجر',     p:55000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة طوشكا',    p:75000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة سودة دجاج',p:45000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_sandwich', n:'سندويش سودة',    p:30000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'برغر دجاج',      p:35000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش سبايسي',  p:30000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش اسكالوب', p:30000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش كريسبي',  p:30000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش زنجر',    p:40000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش شيش',     p:40000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_appetizers', n:'كيس مايونيز',   p:3000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'علبة كريم ثوم', p:3000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'صحن فتوش',      p:20000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'صحن تبولة',     p:25000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'ربطة خبز',      p:9000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'عش البلبل',     p:6000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'كيس مخلل',      p:5000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'كيس ثوم أصغر',  p:3000,  img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_falafel', n:'سندويش فلافل', p:5000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_falafel', n:'قرص فلافل',    p:500,  img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_drinks', n:'بيبسي لتر',              p:10000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'بيبسي عائلي',            p:18000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'بيبسي تنك',              p:8000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'لبن عيران (لتر وربع)',   p:20000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'لبن عيران',              p:5000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'سفن جامبو',              p:18000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'مندارين لتر',            p:10000, img:'', desc:'', extras:'' },
-    ]
-  },
-
-  // ==================== 4. أبو الروز - البرناوي ====================
-  {
-    name: 'أبو الروز - البرناوي',
-    icon: '🥙',
-    branch: 'الفرع الرئيسي',
-    logo: '',
-    delivery_fee: 5000,
-    open_time: '10:00',
-    close_time: '24:00',
-    contract: '',
-    profit_percent: 10,
-    maps_url: '',
-    specialty_type: 'restaurant',
-    profit_history: [],
-    restaurant_menu: [
-      { type:'cat', id:'cat_sandwich',   name:'السندويش',   icon:'🥪' },
-      { type:'cat', id:'cat_shawarma',   name:'الشاورما',   icon:'🥙' },
-      { type:'cat', id:'cat_meals',      name:'الوجبات',    icon:'🍱' },
-      { type:'cat', id:'cat_appetizers', name:'المقبلات',   icon:'🥗' },
-      { type:'cat', id:'cat_drinks',     name:'المشروبات',  icon:'🥤' },
-
-      { type:'item', cid:'cat_sandwich', n:'سندويش كريسبي',          p:35000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش سبايسي',          p:35000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش شيش طاووق عالفحم',p:35000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'تشيز برغر',              p:35000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش زنجر',            p:42000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش مكسيكانو',        p:35000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش معجوقة على الفحم',p:38000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_shawarma', n:'طوشكا دجاج عالفحم',  p:58000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'شاورما فرنسي',        p:41000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'شاورما بلحة العريس',  p:48000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'بيرق شاورما',         p:12000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_meals', n:'وجبة شيش', p:55000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_appetizers', n:'علبة كريم ثوم', p:5000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'علبة حد',       p:5000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_drinks', n:'بيبسي لتر',      p:12000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'علبة بيبسي تنك', p:8000,  img:'', desc:'', extras:'' },
-    ]
-  },
-
-  // ==================== 5. ألو تشكن ====================
-  {
-    name: 'ألو تشكن',
-    icon: '🍗',
-    branch: 'الفرع الرئيسي',
-    logo: '',
-    delivery_fee: 5000,
-    open_time: '10:00',
-    close_time: '24:00',
-    contract: '',
-    profit_percent: 10,
-    maps_url: '',
-    specialty_type: 'restaurant',
-    profit_history: [],
-    restaurant_menu: [
-      { type:'cat', id:'cat_sandwich',   name:'السندويش',        icon:'🥪' },
-      { type:'cat', id:'cat_pizza',      name:'البيتزا والكريب', icon:'🍕' },
-      { type:'cat', id:'cat_toshka',     name:'الطوشكا',         icon:'🌯' },
-      { type:'cat', id:'cat_shawarma',   name:'الشاورما',        icon:'🥙' },
-      { type:'cat', id:'cat_meals',      name:'الوجبات',         icon:'🍱' },
-      { type:'cat', id:'cat_appetizers', name:'المقبلات',        icon:'🥗' },
-      { type:'cat', id:'cat_drinks',     name:'المشروبات',       icon:'🥤' },
-
-      { type:'item', cid:'cat_sandwich', n:'سندويش تشكن بوي',           p:36000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش تويستر',             p:39000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش سبيك',               p:38000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش فيليه هوت دوغ',      p:39000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش شيش طاووق',          p:36000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش كريسبي ألو تشكن',    p:41000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش اسكالوب ألو تشكن',   p:41000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش زنجر ألو تشكن',      p:41000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش مكسيكانو ألو تشكن',  p:41000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش فيليه ألو تشكن',     p:41000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'هيلبينو زنجر',              p:41000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش كريسبي باربيكيو',    p:41000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش فيلادلفيا',          p:43000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش فيليه سوبريم',       p:39000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'بيغ ماك لحم',               p:53000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'وجبة برغر دجاج',            p:45000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'وجبة برغر لحم',             p:63000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'برغر لحم بيض وجبنة',        p:47000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_pizza', n:'كريب ألو تشكن',       p:46000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_pizza', n:'بيتزا بن كيك شاورما', p:85000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_toshka', n:'طوشكا دجاج', p:42000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_toshka', n:'طوشكا لحم',  p:62000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_shawarma', n:'سندويشة شاورما دجاج صاج صمون', p:25000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'وجبة شاورما فرنسي',           p:55000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'شاورما لحم بالصمون',          p:63000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'وجبة شاورما بانيه',           p:49000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'بيرق لحم',                   p:30000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_meals', n:'وجبة فرانسيسكو',          p:59000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة ستافلو',             p:63000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة زنجر',               p:59000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة زنجر ألو تشكن',      p:64000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة كريسبي',             p:59000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة فيليه سوبريم',       p:59000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة فيليه هوت دوغ',      p:70000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة مكسيكانو ألو تشكن',  p:64000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة شيش',                p:59000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة اسبانيولي',          p:61000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة فاهيتا',             p:59000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة ملفيوم',             p:64000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة كريسبي باربيكيو',    p:64000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة اسكالوب ألو تشكن',   p:64000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة شاورما مكس',         p:82000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة هيلبينو زنجر',       p:64000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'بقعة العروس',             p:60000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة كريسبي رول',         p:42000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة فيلادلفيا',          p:65000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة ناجيت',              p:49000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_appetizers', n:'صحن بطاطا',       p:25000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'علبة كريم ثوم',   p:5000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'علبة مخلل',       p:5000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'صحن سرفيس كامل',  p:10000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'علبة شطة',        p:5000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'كأس بطاطا',       p:7000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'سلطة سيزر',       p:29000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'علبة كوكتيل',     p:5000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'سلطة كول سلو',    p:10000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_drinks', n:'بيبسي لتر',    p:10000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'بيبسي جامبو',  p:18000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'بيبسي تنك',    p:7000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'ميرندا تنك',   p:7000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'سفن أب تنك',   p:7000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'سفن أب لتر',   p:10000, img:'', desc:'', extras:'' },
-    ]
-  },
-
-  // ==================== 6. Check Mate ====================
-  {
-    name: 'Check Mate',
-    icon: '♟️',
-    branch: 'الفرع الرئيسي',
-    logo: '',
-    delivery_fee: 5000,
-    open_time: '10:00',
-    close_time: '24:00',
-    contract: '',
-    profit_percent: 10,
-    maps_url: '',
-    specialty_type: 'restaurant',
-    profit_history: [],
-    restaurant_menu: [
-      { type:'cat', id:'cat_sandwich',   name:'السندويش',      icon:'🥪' },
-      { type:'cat', id:'cat_broasted',   name:'البروستد',      icon:'🍗' },
-      { type:'cat', id:'cat_meals',      name:'الوجبات',       icon:'🍱' },
-      { type:'cat', id:'cat_shawarma',   name:'الشاورما',      icon:'🥙' },
-      { type:'cat', id:'cat_pizza',      name:'البيتزا',       icon:'🍕' },
-      { type:'cat', id:'cat_burger_meat',name:'برغر اللحم',    icon:'🍔' },
-      { type:'cat', id:'cat_burger_chk', name:'برغر الدجاج',   icon:'🍔' },
-      { type:'cat', id:'cat_potato',     name:'البطاطا',       icon:'🍟' },
-      { type:'cat', id:'cat_appetizers', name:'المقبلات',      icon:'🥗' },
-      { type:'cat', id:'cat_drinks',     name:'المشروبات',     icon:'🥤' },
-
-      { type:'item', cid:'cat_sandwich', n:'سندويش زنجر',         p:39000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش سبايسي',       p:37000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش اسكالوب',      p:37000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش شيش',          p:37000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش فيليه سوبريم', p:39000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش كريسبي',       p:37000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش فاهيتا',       p:38000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_broasted', n:'فروج بروستد حلو', p:0,     img:'', desc:'', extras:'نص / كامل' },
-      { type:'item', cid:'cat_broasted', n:'فروج بروستد حار', p:0,     img:'', desc:'', extras:'نص / كامل' },
-      { type:'item', cid:'cat_broasted', n:'وجبة دبابيس',    p:60000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_meals', n:'وجبة زنجر',         p:61000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة سبايسي',       p:55000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة اسكالوب',      p:55000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة شيش',          p:55000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة فيليه سوبريم', p:60000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة كريسبي',       p:55000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_shawarma', n:'سندويش شاورما شيك ميت', p:38000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'سندويش شاورما',         p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'شاورما بريد',           p:13000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'سندويش شاورما شامية',   p:28000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'شاورما بالوزن',         p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'وجبة شاورما عربي',      p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'وجبة شاورما إيطالي',    p:68000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_pizza', n:'بيتزا فصول أربعة',     p:0, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_pizza', n:'بيتزا بيبيروني',       p:0, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_pizza', n:'بيتزا شيك ميت داينمت', p:0, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_pizza', n:'بيتزا مارغريتا',       p:0, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_pizza', n:'بيتزا شاورما',         p:0, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_pizza', n:'بيتزا دجاج باربيكيو',  p:0, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_burger_meat', n:'تيسي لحم برغر',        p:48000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_burger_meat', n:'تشيز ديلوكس لحم برغر', p:48000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_burger_meat', n:'ماشروم لحم برغر',      p:48000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_burger_meat', n:'سموكي برغر',           p:45000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_burger_chk', n:'جراند سبيشيل دجاج برغر',      p:38000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_burger_chk', n:'تشيز برغر',                    p:38000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_burger_chk', n:'تيسي دجاج برغر',              p:39000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_burger_chk', n:'برغر كاريزي',                 p:38000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_burger_chk', n:'وجبة هابي ميل (للأطفال)',      p:28000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_burger_chk', n:'جراند سبيشيل سبايسي هالبينو', p:39000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_potato', n:'سندويش بطاطا', p:0, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_potato', n:'علبة بطاطا',   p:0, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_appetizers', n:'علبة سلطة سيزر', p:30000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'علبة مخلل',      p:3000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'ربطة خبز',       p:10000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_drinks', n:'لبن عيران',          p:5000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'برتقال تانك كبير',   p:8000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'سفن أب تانك كبير',   p:8000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'سفن أب ليتر',        p:11000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'بيبسي ليتر',         p:11000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'فانتا تنك برتقال',   p:6000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'كوكا كولا تنك',      p:8000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'سبرايت تنك',         p:8000,  img:'', desc:'', extras:'' },
-    ]
-  },
-
-  // ==================== 7. الفرداوي ====================
-  {
-    name: 'الفرداوي',
-    icon: '🫕',
-    branch: 'الفرع الرئيسي',
-    logo: '',
-    delivery_fee: 5000,
-    open_time: '10:00',
-    close_time: '24:00',
-    contract: '',
-    profit_percent: 10,
-    maps_url: '',
-    specialty_type: 'restaurant',
-    profit_history: [],
-    restaurant_menu: [
-      { type:'cat', id:'cat_oriental',   name:'مأكولات شرقية',  icon:'🫕' },
-      { type:'cat', id:'cat_mansaf',     name:'المنسف',         icon:'🍚' },
-      { type:'cat', id:'cat_fish',       name:'السمك',          icon:'🐟' },
-      { type:'cat', id:'cat_grills',     name:'المشاوي',        icon:'🔥' },
-      { type:'cat', id:'cat_rawmeat',    name:'لحوم نيئة',      icon:'🥩' },
-      { type:'cat', id:'cat_meals',      name:'الوجبات',        icon:'🍱' },
-      { type:'cat', id:'cat_shawarma',   name:'الشاورما',       icon:'🥙' },
-      { type:'cat', id:'cat_sandwich',   name:'السندويش',       icon:'🥪' },
-      { type:'cat', id:'cat_appetizers', name:'المقبلات',       icon:'🥗' },
-      { type:'cat', id:'cat_drinks',     name:'المشروبات',      icon:'🥤' },
-
-      { type:'item', cid:'cat_oriental', n:'كيلو لحم بعجين غنم', p:310000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_oriental', n:'قرص كبة مشوية',      p:12000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_oriental', n:'قرص كبة مقلية',      p:10000,  img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_mansaf', n:'منسف لحم',                 p:290000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_mansaf', n:'منسف فروج',                p:150000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_mansaf', n:'منسف (1) كغ فخد',          p:75000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_mansaf', n:'منسف فروج مسحب بالفحم',    p:150000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_fish', n:'كيلو سمك ترويت مشوي', p:125000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_fish', n:'كيلو سمك مشط مشوي',   p:125000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_fish', n:'كيلو سمك أجاج مشوي',  p:200000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_grills', n:'شيش طاووق مشوي',    p:0, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_grills', n:'جوانح مشوية',       p:0, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_grills', n:'كباب غنم مشوي',     p:0, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_grills', n:'كباب فروج مشوي',    p:0, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_grills', n:'فروج مسحب عالفحم',  p:0, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_grills', n:'فروج مشوي عالمكينة',p:0, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_grills', n:'شقف غنم مشوي',      p:0, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_rawmeat', n:'لحم خاروف',   p:0, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_rawmeat', n:'شقف غنم نية', p:0, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_meals', n:'وجبة شيش (200 غرام)', p:45000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة زنجر',           p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة فاهيتا',         p:60000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة فيليه',          p:50000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة مكسيكانو',       p:60000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة اسكالوب',        p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة كريسبي',         p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_meals', n:'وجبة سبايسي',         p:0,     img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_shawarma', n:'سندويش شاورما',   p:0, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'وجبة شاورما',     p:0, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_shawarma', n:'شاورما بالوزن',   p:0, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_sandwich', n:'سندويش زنجر',     p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش فاهيتا',   p:30000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش فيليه',    p:40000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش مكسيكانو', p:30000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش اسكالوب',  p:30000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش شيش',      p:30000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش كريسبي',   p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش سبايسي',   p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'برغر دجاج',       p:35000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش بطاطا',    p:30000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش كباب فروج',p:30000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش كباب غنم', p:75000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_sandwich', n:'سندويش شقف',      p:75000, img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_appetizers', n:'صحن إنكليزي كبير',  p:50000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'كمة نية',            p:40000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'صحن تبولة',          p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'صحن فتوش',           p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'صحن بطاطا',          p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'صحن رز',             p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'برك جبنة',           p:3000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'حمص بطحينة بالوزن',  p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'متبل بالوزن',        p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'صحن لبن بخيار',      p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'ربطة خبز',           p:10000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'صحن سرفيس',          p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'صحن سلطة',           p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'صحن جرجير',          p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'بابا غنوج بالوزن',   p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'دقة بالوزن',         p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'صحن حمص بالطحينة',   p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'صحن دقة',            p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'صحن بابا غنوج',      p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'صحن متبل',           p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_appetizers', n:'قطعة يالنجي',        p:5000,  img:'', desc:'', extras:'' },
-
-      { type:'item', cid:'cat_drinks', n:'بيبسي عائلي',    p:20000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'لبن عيران',      p:0,     img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'بيبسي لتر',      p:12000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'بيبسي تنك',      p:8000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'كوكا كولا تنك',  p:7000,  img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'سفن اب عائلي',   p:20000, img:'', desc:'', extras:'' },
-      { type:'item', cid:'cat_drinks', n:'فانتا برتقال',   p:5000,  img:'', desc:'', extras:'' },
-    ]
-  },
-
-  // ==================== المطاعم الجديدة ====================
-
-  { name:'مطعم الغاوي',                          icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'سيتي برغر - City Burger',               icon:'🍔', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'بيتزا وفطائر ابو الليث',                icon:'🍕', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'Check Mate',                             icon:'♟️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطعم وكافيه بيت الباشا',                icon:'☕', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'بروستد فواز بارودي',                    icon:'🍗', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'Pink Pizza',                             icon:'🍕', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'ملك الشاورما والبروستد الطازج',          icon:'🥙', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطعم ومشاوي زفزوق',                     icon:'🔥', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'بيتزا ومعجنات أبو العر',                icon:'🍕', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'Motobox Chicken',                        icon:'🍗', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'بيت المجوس والمندي للمأكولات الخليجية', icon:'🍚', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'بيتزا خايم',                            icon:'🍕', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'طلب كايتن',                             icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'ركن الطيبات',                           icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مأكولات جنيد',                          icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'تشيز هاوس - Cheese House',              icon:'🧀', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطعم وكافيه نار و بهار',                icon:'🌶️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'أحمد تانتوني - Ahmad Tantuni',           icon:'🌯', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطعم الفداوي',                          icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'أبو الزوز - المزناوي',                  icon:'🥙', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'بيتزا ريو - Pizza Rio',                  icon:'🍕', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'دومينوز باربيكيو - Dominos BBQ',         icon:'🍕', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مندى المكلا',                           icon:'🍚', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'بيبرس',                                 icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'ألو تشكن - Alo Chicken',                 icon:'🍗', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطعم أبو تيت',                          icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'فلافل أبو عمر المصري',                  icon:'🧆', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'سلايس بيتزا - Slice Pizza',              icon:'🍕', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطعم طيبة',                             icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'دومينوز بيتزا - Dominos pizza',          icon:'🍕', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'توب شيف - Top Chef',                     icon:'👨‍🍳', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطعم وفروج الإيمان',                    icon:'🍗', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'Lolo Kitchen',                           icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'بيتزا ابن العم',                        icon:'🍕', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'ركن المندي',                            icon:'🍚', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'ذا هوك - The Hook',                      icon:'🎣', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطعم أبو النواس',                       icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'Alkaram Food',                           icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطعم يا مال الشام',                     icon:'🥙', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطاعم فطاز',                            icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'Albashas - مطعم الباشا',                icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'TARRAS Restaurant - مطعم التراس',        icon:'🌿', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'X Food - اكس فود',                      icon:'❌', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'دولي بيتزا - Dolce Pizza',               icon:'🍕', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مندى أبو الزوز',                        icon:'🍚', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مستر بطاطا - MR.POTATO',                icon:'🥔', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'كوين كيتشن - Queen Kitchen',             icon:'👑', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'فريند - friend',                         icon:'🤝', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'غولدن روف - Golden Roof',                icon:'🏆', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'سجل تايم - Sujuk Time',                  icon:'🌭', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'أبو حسين أصل الحمص بزيت (1960)',         icon:'🫘', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'فطائر وشاورما تنورين',                  icon:'🥙', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطعم شاورما الكرم - الدباشة',            icon:'🥙', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطعم الكريم',                           icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'كزيي شيف',                              icon:'👨‍🍳', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطعم الريس',                            icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'ملحمه و مشاوي العصفور',                 icon:'🔥', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'تشكن تايم - Chicken Time (جنوب الملعب)', icon:'🍗', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'تيك تاك',                               icon:'⏰', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'النكهة الشامية',                        icon:'🥙', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطعم وملحمة خلدون الحواني',             icon:'🥩', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطعم دايموند فود',                      icon:'💎', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'تشكن واو',                              icon:'🍗', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطعم و ملحمة الوليد',                   icon:'🥩', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'بيت الاغوات',                           icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'كوج بيتزا',                             icon:'🍕', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'ملحمة ومعجنات الأيادي',                 icon:'🥐', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطعم زلوح',                             icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'ستيك وينجر',                            icon:'🥩', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطعم الحطاب',                           icon:'🔥', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'سناك برير',                             icon:'🍿', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'منؤوشة ع الصاج',                        icon:'🥙', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'آراكس - Arax',                           icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'أفران لبنان الحديثة',                   icon:'🥐', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'بيتزا ومعجنات العرواني',                icon:'🍕', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'أطيب بيتزا',                            icon:'🍕', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'أفران وياسيري مكة',                     icon:'🥐', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'بيتزا و فطائر بر الوالدين',             icon:'🍕', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'ويليام - William',                       icon:'🍔', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-  { name:'مطعم الكرم - سوق الحدادين',             icon:'🍽️', branch:'الفرع الرئيسي', logo:'', delivery_fee:5000, open_time:'10:00', close_time:'24:00', contract:'', profit_percent:10, maps_url:'', specialty_type:'restaurant', profit_history:[], restaurant_menu:[] },
-
-]; // نهاية RESTAURANTS
-
-
-// ======================================================
-// بناء الكروت وتشغيل الاستيراد
-// ======================================================
-function buildCards() {
-  const grid = document.getElementById('cardsGrid');
-  RESTAURANTS.forEach((r, i) => {
-    const cats  = r.restaurant_menu.filter(m => m.type === 'cat');
-    const items = r.restaurant_menu.filter(m => m.type === 'item');
-    const div = document.createElement('div');
-    div.className = 'card';
-    div.id = 'card_' + i;
-    div.innerHTML = `
-      <div class="card-header">
-        <div class="card-icon">${r.icon}</div>
-        <div>
-          <div class="card-name">${r.name}</div>
-          <div class="card-count">${cats.length} أقسام · ${items.length} منتج</div>
+<!-- AUTH -->
+<div id="auth-section">
+  <div class="auth-bg">
+    <div class="auth-orb o1"></div>
+    <div class="auth-orb o2"></div>
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-ic">ر</div>
+        <h1>نظام رصد</h1>
+        <p>منصة الحضور الجامعي الذكي</p>
+        <div class="role-badge"><i class="fas fa-university"></i> إدارة الجامعة</div>
+      </div>
+      <div class="fg">
+        <label class="lbl"><span class="req">*</span> البريد الإلكتروني</label>
+        <div class="inp-icon">
+          <i class="fas fa-envelope"></i>
+          <input id="a-email" type="email" class="inp" placeholder="admin@university.edu">
         </div>
       </div>
-      <div class="sections">
-        ${cats.map(c => `<span class="sec-tag">${c.icon} ${c.name}</span>`).join('')}
+      <div class="fg">
+        <label class="lbl"><span class="req">*</span> كلمة المرور</label>
+        <div class="inp-icon" style="position:relative">
+          <i class="fas fa-lock"></i>
+          <input id="a-pass" type="password" class="inp" placeholder="••••••••" style="padding-left:36px;padding-right:36px;">
+          <button class="pw-toggle" onclick="togglePw()" type="button"><i id="pw-eye" class="fas fa-eye"></i></button>
+        </div>
       </div>
-      <div class="status" id="status_${i}">—</div>
-    `;
-    grid.appendChild(div);
+      <button class="btn btn-g" id="login-btn" onclick="doLogin()">
+        <i class="fas fa-sign-in-alt"></i> دخول
+      </button>
+      <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px;">
+        <i class="fas fa-shield-alt" style="color:var(--g4)"></i> مخصص لإدارة الجامعة فقط
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="shell">
+
+    <!-- SIDEBAR -->
+    <div class="sb" id="sb">
+      <div class="sb-top">
+        <div class="sb-brand">
+          <div class="sb-ic">ر</div>
+          <div>
+            <div class="sb-brand-name">رصد</div>
+            <div class="sb-brand-sub">إدارة الجامعة</div>
+          </div>
+        </div>
+      </div>
+      <div class="sb-univ">
+        <div class="sb-univ-icon"><i class="fas fa-university"></i></div>
+        <div>
+          <div class="sb-univ-name" id="sb-univ-name">جامعة الشام</div>
+          <div class="sb-univ-role">مدير النظام</div>
+        </div>
+      </div>
+      <div class="sb-nav">
+        <div class="sb-section">عام</div>
+        <button class="ni on" onclick="go('home')"><i class="fas fa-tachometer-alt"></i> لوحة التحكم</button>
+        <button class="ni" onclick="go('settings')"><i class="fas fa-cog"></i> إعدادات الجامعة</button>
+
+        <div class="sb-section">الهيكل الأكاديمي</div>
+        <button class="ni" onclick="go('buildings')"><i class="fas fa-building"></i> المباني والقاعات</button>
+        <button class="ni" onclick="go('colleges')"><i class="fas fa-school"></i> الكليات والأقسام</button>
+        <button class="ni" onclick="go('specialties')"><i class="fas fa-layer-group"></i> التخصصات والسنوات</button>
+        <button class="ni" onclick="go('batches')"><i class="fas fa-users-class"></i> الدفعات والشعب</button>
+        <button class="ni" onclick="go('subjects')"><i class="fas fa-book"></i> المواد الدراسية</button>
+        <button class="ni" onclick="go('schedule')"><i class="fas fa-calendar-alt"></i> الجداول الدراسية</button>
+
+        <div class="sb-section">الأفراد</div>
+        <button class="ni" onclick="go('students')"><i class="fas fa-user-graduate"></i> إدارة الطلاب</button>
+        <button class="ni" onclick="go('doctors')"><i class="fas fa-chalkboard-teacher"></i> إدارة الدكاترة</button>
+        <button class="ni" onclick="go('staff')"><i class="fas fa-user-tie"></i> موظفو الإدارة</button>
+
+        <div class="sb-section">المتابعة</div>
+        <button class="ni" onclick="go('attendance')"><i class="fas fa-clipboard-check"></i> الحضور</button>
+        <button class="ni" onclick="go('reports')"><i class="fas fa-chart-bar"></i> التقارير</button>
+        <button class="ni" onclick="go('audit')"><i class="fas fa-history"></i> سجل النشاط</button>
+        <button class="ni" onclick="go('archive')"><i class="fas fa-archive"></i> الأرشيف</button>
+      </div>
+      <div class="sb-foot">
+        <button class="ni" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</button>
+      </div>
+    </div>
+    <div class="sb-ov" id="sb-ov" onclick="closeSb()"></div>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="tb">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="hbg" id="hbg-btn" onclick="openSb()"><i class="fas fa-bars"></i></button>
+          <div class="tb-title" id="tb-t">لوحة التحكم</div>
+        </div>
+        <div class="tb-r">
+          <div style="font-size:11px;color:var(--muted)" id="tb-date"></div>
+          <div style="width:1px;height:18px;background:var(--border)"></div>
+          <div style="display:flex;align-items:center;gap:7px;">
+            <div class="av" style="width:30px;height:30px;font-size:11px;" id="tb-av">م</div>
+            <div style="font-size:11px;font-weight:600;" id="tb-user">مدير النظام</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ HOME ═══ -->
+      <div class="pg on" id="pg-home">
+        <div class="ph ph-row">
+          <div>
+            <h2>لوحة التحكم</h2>
+            <p>مرحباً، هذه نظرة عامة على حالة النظام اليوم</p>
+          </div>
+          <div id="home-sem" style="font-size:11px;color:var(--muted)">
+            <i class="fas fa-calendar" style="color:var(--g4)"></i>
+            السنة الدراسية 2024–2025 · الفصل الأول
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="sc cg"><div class="si">👨‍🎓</div><div class="sv" id="h-students">0</div><div class="sl">إجمالي الطلاب</div></div>
+          <div class="sc cb"><div class="si">👨‍🏫</div><div class="sv" id="h-doctors">0</div><div class="sl">الدكاترة</div></div>
+          <div class="sc ca"><div class="si">📚</div><div class="sv" id="h-subjects">0</div><div class="sl">المواد</div></div>
+          <div class="sc cp2"><div class="si">🏛️</div><div class="sv" id="h-colleges">0</div><div class="sl">الكليات</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><i class="fas fa-chart-pie"></i> الحضور اليوم</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+                  <span style="color:var(--g5)">حاضر</span><span>72%</span>
+                </div>
+                <div class="prog-bar"><div class="prog-fill" style="width:72%;background:linear-gradient(90deg,var(--g3),var(--g5))"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+                  <span style="color:var(--red)">غائب</span><span>18%</span>
+                </div>
+                <div class="prog-bar"><div class="prog-fill" style="width:18%;background:linear-gradient(90deg,#f87171,#ef4444)"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+                  <span style="color:var(--amber)">متأخر</span><span>10%</span>
+                </div>
+                <div class="prog-bar"><div class="prog-fill" style="width:10%;background:linear-gradient(90deg,var(--amber),#f59e0b)"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><i class="fas fa-clock"></i> آخر النشاطات</div>
+            </div>
+            <div id="home-activity">
+              <div class="al-item"><div class="al-dot add"></div><div><div class="al-text">تم إضافة 12 طالباً جديداً في قسم الهندسة</div><div class="al-time">منذ 10 دقائق</div></div></div>
+              <div class="al-item"><div class="al-dot edit"></div><div><div class="al-text">تم تحديث جدول د. أحمد خالد</div><div class="al-time">منذ 45 دقيقة</div></div></div>
+              <div class="al-item"><div class="al-dot add"></div><div><div class="al-text">إنشاء مادة جديدة: هياكل البيانات</div><div class="al-time">منذ ساعة</div></div></div>
+              <div class="al-item"><div class="al-dot del"></div><div><div class="al-text">حذف شعبة C من مادة الرياضيات</div><div class="al-time">منذ 2 ساعة</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title"><i class="fas fa-bolt"></i> وصول سريع</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;">
+            <button class="btn btn-o" onclick="go('students');openModal('add-student-modal')"><i class="fas fa-user-plus"></i> إضافة طالب</button>
+            <button class="btn btn-o" onclick="go('doctors');openModal('add-doctor-modal')"><i class="fas fa-chalkboard-teacher"></i> إضافة دكتور</button>
+            <button class="btn btn-o" onclick="go('subjects');openModal('add-subject-modal')"><i class="fas fa-book-medical"></i> إضافة مادة</button>
+            <button class="btn btn-o" onclick="go('schedule');openModal('add-lecture-modal')"><i class="fas fa-calendar-plus"></i> إضافة محاضرة</button>
+            <button class="btn btn-o" onclick="go('reports')"><i class="fas fa-file-export"></i> تصدير تقرير</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ SETTINGS ═══ -->
+      <div class="pg" id="pg-settings">
+        <div class="ph"><h2>إعدادات الجامعة</h2><p>بيانات الجامعة الأساسية والسنة الدراسية</p></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div class="card">
+            <div class="card-head"><div class="card-title"><i class="fas fa-university"></i> بيانات الجامعة</div></div>
+            <div class="fg"><label class="lbl">اسم الجامعة</label><input class="inp" value="جامعة الشام الخاصة" id="univ-name"></div>
+            <div class="fg"><label class="lbl">عنوان الجامعة</label><input class="inp" value="دمشق، سوريا" id="univ-address"></div>
+            <div class="fg"><label class="lbl">البريد الإلكتروني</label><input class="inp" type="email" value="info@university.edu" id="univ-email"></div>
+            <div class="fg"><label class="lbl">رقم الهاتف</label><input class="inp" value="+963 11 000 0000" id="univ-phone"></div>
+            <div class="fg"><label class="lbl">الموقع الإلكتروني</label><input class="inp" value="www.university.edu" id="univ-web"></div>
+            <button class="btn btn-g btn-sm" onclick="toast('تم حفظ بيانات الجامعة ✓','ts')">
+              <i class="fas fa-save"></i> حفظ التغييرات
+            </button>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-head"><div class="card-title"><i class="fas fa-calendar-alt"></i> السنة الدراسية</div></div>
+              <div class="fg"><label class="lbl">السنة الدراسية</label>
+                <select class="inp" id="acad-year"><option>2024–2025</option><option>2025–2026</option></select>
+              </div>
+              <div class="form-row">
+                <div class="fg"><label class="lbl">تاريخ البداية</label><input class="inp" type="date" value="2024-09-15"></div>
+                <div class="fg"><label class="lbl">تاريخ النهاية</label><input class="inp" type="date" value="2025-06-15"></div>
+              </div>
+              <div class="sb-section" style="padding:0 0 8px;margin-top:4px;">الفصول الدراسية</div>
+              <div class="sem-pills">
+                <button class="sem-pill on">الفصل الأول</button>
+                <button class="sem-pill">الفصل الثاني</button>
+                <button class="sem-pill">الفصل الصيفي</button>
+              </div>
+              <button class="btn btn-g btn-sm" onclick="toast('تم حفظ إعدادات الفصل ✓','ts')">
+                <i class="fas fa-save"></i> حفظ
+              </button>
+            </div>
+            <div class="card">
+              <div class="card-head"><div class="card-title"><i class="fas fa-image"></i> شعار الجامعة</div></div>
+              <div style="border:2px dashed var(--border2);border-radius:var(--r);padding:24px;text-align:center;cursor:pointer;" onclick="toast('سيتم دعم رفع الشعار قريباً','ti')">
+                <i class="fas fa-cloud-upload-alt" style="font-size:28px;color:var(--muted);margin-bottom:8px;display:block;"></i>
+                <div style="font-size:11px;color:var(--muted)">انقر لرفع الشعار</div>
+                <div style="font-size:10px;color:var(--muted);margin-top:4px;">PNG, JPG حتى 2MB</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ BUILDINGS ═══ -->
+      <div class="pg" id="pg-buildings">
+        <div class="ph ph-row">
+          <div><h2>المباني والقاعات</h2><p>إدارة مباني الجامعة وجميع القاعات والمدرجات</p></div>
+          <button class="btn btn-g btn-sm" onclick="openModal('add-building-modal')"><i class="fas fa-plus"></i> إضافة مبنى</button>
+        </div>
+        <div class="tabs">
+          <button class="tab on" onclick="switchTab(this,'bld-tab','buildings')">المباني</button>
+          <button class="tab" onclick="switchTab(this,'bld-tab','rooms')">القاعات والمدرجات</button>
+          <button class="tab" onclick="switchTab(this,'bld-tab','labs')">المخابر</button>
+        </div>
+        <div id="bld-tab-buildings">
+          <div class="card">
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>#</th><th>اسم المبنى</th><th>عدد الطوابق</th><th>عدد القاعات</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+                <tbody id="buildings-tbody">
+                  <tr><td>1</td><td>المبنى الرئيسي</td><td>4</td><td>24</td><td><span class="bd bd-g">نشط</span></td><td><div class="actions"><button class="btn btn-sm btn-o btn-xs" onclick="toast('تعديل المبنى','ti')"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs" onclick="toast('حذف المبنى','te')"><i class="fas fa-trash"></i></button></div></td></tr>
+                  <tr><td>2</td><td>كلية الهندسة</td><td>3</td><td>18</td><td><span class="bd bd-g">نشط</span></td><td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs"><i class="fas fa-trash"></i></button></div></td></tr>
+                  <tr><td>3</td><td>كلية الطب</td><td>5</td><td>30</td><td><span class="bd bd-g">نشط</span></td><td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs"><i class="fas fa-trash"></i></button></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div id="bld-tab-rooms" style="display:none;">
+          <div class="ph-row" style="margin-bottom:12px;">
+            <div></div>
+            <button class="btn btn-g btn-sm" onclick="openModal('add-room-modal')"><i class="fas fa-plus"></i> إضافة قاعة</button>
+          </div>
+          <div class="card">
+            <div class="search-bar">
+              <input class="inp" placeholder="ابحث عن قاعة...">
+              <select class="inp"><option>كل المباني</option><option>المبنى الرئيسي</option><option>كلية الهندسة</option></select>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>رقم القاعة</th><th>اسم القاعة</th><th>المبنى</th><th>السعة</th><th>النوع</th><th>GPS</th><th>الإجراءات</th></tr></thead>
+                <tbody>
+                  <tr><td>101</td><td>قاعة المحاضرات الكبرى</td><td>المبنى الرئيسي</td><td>200</td><td><span class="bd bd-p">مدرج</span></td><td><div class="gps-mini"><i class="fas fa-map-marker-alt"></i>33.51, 36.29</div></td><td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs"><i class="fas fa-trash"></i></button></div></td></tr>
+                  <tr><td>205</td><td>قاعة أ-205</td><td>كلية الهندسة</td><td>50</td><td><span class="bd bd-b">قاعة</span></td><td><div class="gps-mini"><i class="fas fa-map-marker-alt"></i>33.51, 36.29</div></td><td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs"><i class="fas fa-trash"></i></button></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div id="bld-tab-labs" style="display:none;">
+          <div class="empty"><i class="fas fa-flask"></i><p>لا توجد مخابر مضافة بعد</p></div>
+        </div>
+      </div>
+
+      <!-- ═══ COLLEGES ═══ -->
+      <div class="pg" id="pg-colleges">
+        <div class="ph ph-row">
+          <div><h2>الكليات والأقسام</h2><p>الهيكل الأكاديمي للجامعة</p></div>
+          <div class="btn-row">
+            <button class="btn btn-o btn-sm" onclick="openModal('add-dept-modal')"><i class="fas fa-plus"></i> قسم</button>
+            <button class="btn btn-g btn-sm" onclick="openModal('add-college-modal')"><i class="fas fa-plus"></i> كلية</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:280px 1fr;gap:14px;align-items:start;">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px;"><i class="fas fa-school"></i> الكليات</div>
+            <div id="colleges-list">
+              <div class="cp" style="cursor:pointer;border-color:var(--border2);" onclick="selectCollege(this,'هندسة')"><div class="cp-dot" style="background:var(--g5);"></div><div><div class="cp-name">كلية الهندسة</div><div class="cp-meta">6 أقسام · 1,240 طالب</div></div></div>
+              <div class="cp" style="cursor:pointer;" onclick="selectCollege(this,'طب')"><div class="cp-dot" style="background:var(--blue);"></div><div><div class="cp-name">كلية الطب البشري</div><div class="cp-meta">3 أقسام · 890 طالب</div></div></div>
+              <div class="cp" style="cursor:pointer;" onclick="selectCollege(this,'صيدلة')"><div class="cp-dot" style="background:var(--amber);"></div><div><div class="cp-name">كلية الصيدلة</div><div class="cp-meta">2 أقسام · 450 طالب</div></div></div>
+              <div class="cp" style="cursor:pointer;" onclick="selectCollege(this,'علوم')"><div class="cp-dot" style="background:var(--red);"></div><div><div class="cp-name">كلية العلوم</div><div class="cp-meta">4 أقسام · 620 طالب</div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><i class="fas fa-sitemap"></i> أقسام <span id="selected-college">كلية الهندسة</span></div>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>القسم</th><th>الطلاب</th><th>الدكاترة</th><th>التخصصات</th><th>الإجراءات</th></tr></thead>
+                <tbody>
+                  <tr><td><b>هندسة المعلوماتية</b></td><td>320</td><td>18</td><td>3</td><td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs"><i class="fas fa-trash"></i></button></div></td></tr>
+                  <tr><td><b>هندسة مدنية</b></td><td>280</td><td>15</td><td>2</td><td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs"><i class="fas fa-trash"></i></button></div></td></tr>
+                  <tr><td><b>هندسة كهربائية</b></td><td>260</td><td>12</td><td>2</td><td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs"><i class="fas fa-trash"></i></button></div></td></tr>
+                  <tr><td><b>هندسة ميكانيكية</b></td><td>210</td><td>14</td><td>2</td><td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs"><i class="fas fa-trash"></i></button></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ SPECIALTIES ═══ -->
+      <div class="pg" id="pg-specialties">
+        <div class="ph ph-row">
+          <div><h2>التخصصات والسنوات الدراسية</h2><p>إدارة التخصصات وعدد الشعب لكل سنة</p></div>
+          <button class="btn btn-g btn-sm" onclick="openModal('add-spec-modal')"><i class="fas fa-plus"></i> إضافة تخصص</button>
+        </div>
+        <div class="card">
+          <div class="search-bar">
+            <select class="inp"><option>كل الكليات</option><option>كلية الهندسة</option><option>كلية الطب</option></select>
+            <select class="inp"><option>كل الأقسام</option><option>هندسة المعلوماتية</option></select>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>التخصص</th><th>القسم</th><th>سنوات الدراسة</th><th>عدد الطلاب</th><th>عدد الشعب/سنة</th><th>الإجراءات</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><b>تقانة المعلومات</b></td><td>هندسة المعلوماتية</td><td>5 سنوات</td><td>320</td>
+                  <td>
+                    <div style="display:flex;flex-wrap:wrap;gap:3px;">
+                      <span class="bd bd-g">س1: 3</span><span class="bd bd-g">س2: 3</span><span class="bd bd-g">س3: 2</span><span class="bd bd-b">س4: 2</span><span class="bd bd-b">س5: 1</span>
+                    </div>
+                  </td>
+                  <td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs"><i class="fas fa-trash"></i></button></div></td>
+                </tr>
+                <tr>
+                  <td><b>الذكاء الاصطناعي</b></td><td>هندسة المعلوماتية</td><td>5 سنوات</td><td>180</td>
+                  <td><div style="display:flex;flex-wrap:wrap;gap:3px;"><span class="bd bd-g">س1: 2</span><span class="bd bd-g">س2: 2</span><span class="bd bd-b">س3: 1</span></div></td>
+                  <td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs"><i class="fas fa-trash"></i></button></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ BATCHES ═══ -->
+      <div class="pg" id="pg-batches">
+        <div class="ph ph-row">
+          <div><h2>الدفعات والشعب</h2><p>إدارة دفعات الطلاب وإنشاء الشعب الدراسية</p></div>
+          <div class="btn-row">
+            <button class="btn btn-o btn-sm" onclick="openModal('add-section-modal')"><i class="fas fa-plus"></i> شعبة</button>
+            <button class="btn btn-g btn-sm" onclick="openModal('add-batch-modal')"><i class="fas fa-plus"></i> دفعة</button>
+          </div>
+        </div>
+        <div class="tabs">
+          <button class="tab on" onclick="switchTab(this,'batch-tab','list')">الدفعات</button>
+          <button class="tab" onclick="switchTab(this,'batch-tab','sections')">الشعب</button>
+        </div>
+        <div id="batch-tab-list">
+          <div class="card">
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>الدفعة</th><th>القسم</th><th>التخصص</th><th>السنة</th><th>عدد الطلاب</th><th>عدد الشعب</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+                <tbody>
+                  <tr><td><b>دفعة 2025</b></td><td>هندسة المعلوماتية</td><td>تقانة المعلومات</td><td>السنة الأولى</td><td>120</td><td>3</td><td><span class="bd bd-g">نشطة</span></td><td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs"><i class="fas fa-trash"></i></button></div></td></tr>
+                  <tr><td><b>دفعة 2024</b></td><td>هندسة المعلوماتية</td><td>تقانة المعلومات</td><td>السنة الثانية</td><td>115</td><td>3</td><td><span class="bd bd-g">نشطة</span></td><td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs"><i class="fas fa-trash"></i></button></div></td></tr>
+                  <tr><td><b>دفعة 2021</b></td><td>هندسة مدنية</td><td>إنشاءات</td><td>السنة الخامسة</td><td>80</td><td>2</td><td><span class="bd bd-a">تخرج قريب</span></td><td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs"><i class="fas fa-trash"></i></button></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div id="batch-tab-sections" style="display:none;">
+          <div class="card">
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>الشعبة</th><th>الدفعة</th><th>المادة</th><th>عدد الطلاب</th><th>الدكتور</th><th>الإجراءات</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="bd bd-g">A</span></td><td>دفعة 2025</td><td>مقدمة في البرمجة</td><td>40</td><td>د. أحمد خالد</td><td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button></div></td></tr>
+                  <tr><td><span class="bd bd-b">B</span></td><td>دفعة 2025</td><td>مقدمة في البرمجة</td><td>40</td><td>د. سارة محمد</td><td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button></div></td></tr>
+                  <tr><td><span class="bd bd-a">C</span></td><td>دفعة 2025</td><td>مقدمة في البرمجة</td><td>40</td><td>د. عمر يوسف</td><td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ SUBJECTS ═══ -->
+      <div class="pg" id="pg-subjects">
+        <div class="ph ph-row">
+          <div><h2>المواد الدراسية</h2><p>إدارة جميع المواد وربطها بالدكاترة</p></div>
+          <button class="btn btn-g btn-sm" onclick="openModal('add-subject-modal')"><i class="fas fa-plus"></i> إضافة مادة</button>
+        </div>
+        <div class="card">
+          <div class="search-bar">
+            <input class="inp" placeholder="ابحث باسم المادة أو رمزها...">
+            <select class="inp"><option>كل الأقسام</option><option>هندسة المعلوماتية</option></select>
+            <select class="inp"><option>كل السنوات</option><option>السنة الأولى</option><option>السنة الثانية</option></select>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>اسم المادة</th><th>الرمز</th><th>الساعات</th><th>القسم</th><th>السنة</th><th>الشعبة</th><th>الدكتور</th><th>الإجراءات</th></tr></thead>
+              <tbody id="subjects-tbody">
+                <tr>
+                  <td><b>مقدمة في البرمجة</b></td><td><span class="bd bd-b">CS101</span></td><td>3</td>
+                  <td>هندسة المعلوماتية</td><td>الأولى</td><td>A, B, C</td>
+                  <td><div style="display:flex;align-items:center;gap:6px;"><div class="av" style="width:22px;height:22px;font-size:9px;">أ</div><span>د. أحمد</span></div></td>
+                  <td><div class="actions"><button class="btn btn-sm btn-o btn-xs" onclick="toast('تعديل المادة','ti')"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs"><i class="fas fa-trash"></i></button></div></td>
+                </tr>
+                <tr>
+                  <td><b>هياكل البيانات</b></td><td><span class="bd bd-b">CS201</span></td><td>4</td>
+                  <td>هندسة المعلوماتية</td><td>الثانية</td><td>A, B</td>
+                  <td><div style="display:flex;align-items:center;gap:6px;"><div class="av" style="width:22px;height:22px;font-size:9px;">س</div><span>د. سارة</span></div></td>
+                  <td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs"><i class="fas fa-trash"></i></button></div></td>
+                </tr>
+                <tr>
+                  <td><b>قواعد البيانات</b></td><td><span class="bd bd-b">CS301</span></td><td>3</td>
+                  <td>هندسة المعلوماتية</td><td>الثالثة</td><td>A</td>
+                  <td><div style="display:flex;align-items:center;gap:6px;"><div class="av" style="width:22px;height:22px;font-size:9px;">ع</div><span>د. عمر</span></div></td>
+                  <td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs"><i class="fas fa-trash"></i></button></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ SCHEDULE ═══ -->
+      <div class="pg" id="pg-schedule">
+        <div class="ph ph-row">
+          <div><h2>الجداول الدراسية</h2><p>إنشاء الجداول وربطها بالطلاب والدكاترة تلقائياً</p></div>
+          <button class="btn btn-g btn-sm" onclick="openModal('add-lecture-modal')"><i class="fas fa-plus"></i> إضافة محاضرة</button>
+        </div>
+        <div class="card">
+          <div class="search-bar">
+            <select class="inp"><option>كل الأقسام</option><option>هندسة المعلوماتية</option></select>
+            <select class="inp"><option>كل الدفعات</option><option>دفعة 2025</option></select>
+            <select class="inp"><option>كل الأيام</option><option>الأحد</option><option>الاثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option></select>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>المادة</th><th>الدكتور</th><th>اليوم</th><th>الوقت</th><th>القاعة</th><th>المبنى</th><th>الدفعة</th><th>الشعبة</th><th>الإجراءات</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><b>مقدمة في البرمجة</b></td><td>د. أحمد خالد</td>
+                  <td><span class="bd bd-g">الأحد</span></td>
+                  <td>08:00 – 09:30</td><td>قاعة 205</td><td>كلية الهندسة</td>
+                  <td>دفعة 2025</td><td>A</td>
+                  <td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs"><i class="fas fa-trash"></i></button></div></td>
+                </tr>
+                <tr>
+                  <td><b>هياكل البيانات</b></td><td>د. سارة محمد</td>
+                  <td><span class="bd bd-b">الاثنين</span></td>
+                  <td>10:00 – 11:30</td><td>قاعة 101</td><td>المبنى الرئيسي</td>
+                  <td>دفعة 2024</td><td>A, B</td>
+                  <td><div class="actions"><button class="btn btn-sm btn-o btn-xs"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-red btn-xs"><i class="fas fa-trash"></i></button></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ STUDENTS ═══ -->
+      <div class="pg" id="pg-students">
+        <div class="ph ph-row">
+          <div><h2>إدارة الطلاب</h2><p>عرض وإدارة جميع طلاب الجامعة</p></div>
+          <div class="btn-row">
+            <button class="btn btn-o btn-sm" onclick="toast('استيراد Excel قريباً','ti')"><i class="fas fa-file-excel"></i> استيراد Excel</button>
+            <button class="btn btn-g btn-sm" onclick="openModal('add-student-modal')"><i class="fas fa-user-plus"></i> إضافة طالب</button>
+          </div>
+        </div>
+        <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px;">
+          <div class="qsc"><div class="qsc-icon" style="background:rgba(45,212,138,.1);color:var(--g5)"><i class="fas fa-users"></i></div><div><div class="qsc-val" id="st-total">2,580</div><div class="qsc-label">إجمالي الطلاب</div></div></div>
+          <div class="qsc"><div class="qsc-icon" style="background:rgba(45,212,138,.1);color:var(--g5)"><i class="fas fa-user-check"></i></div><div><div class="qsc-val">2,540</div><div class="qsc-label">حساب نشط</div></div></div>
+          <div class="qsc"><div class="qsc-icon" style="background:var(--amber-bg);color:var(--amber)"><i class="fas fa-user-clock"></i></div><div><div class="qsc-val">30</div><div class="qsc-label">معلق</div></div></div>
+          <div class="qsc"><div class="qsc-icon" style="background:var(--red-bg);color:var(--red)"><i class="fas fa-user-times"></i></div><div><div class="qsc-val">10</div><div class="qsc-label">موقوف</div></div></div>
+        </div>
+        <div class="card">
+          <div class="search-bar">
+            <input class="inp" placeholder="ابحث بالاسم أو الرقم الجامعي...">
+            <select class="inp"><option>كل الأقسام</option><option>هندسة المعلوماتية</option><option>هندسة مدنية</option></select>
+            <select class="inp"><option>كل الدفعات</option><option>دفعة 2025</option><option>دفعة 2024</option></select>
+            <select class="inp"><option>كل الحالات</option><option>نشط</option><option>موقوف</option></select>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>الطالب</th><th>الرقم الجامعي</th><th>القسم</th><th>الدفعة</th><th>الشعبة</th><th>السنة</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+              <tbody id="students-tbody">
+                <tr>
+                  <td><div style="display:flex;align-items:center;gap:8px;"><div class="av">أم</div><span>أحمد محمد علي</span></div></td>
+                  <td>2025001</td><td>هندسة المعلوماتية</td><td>دفعة 2025</td><td>A</td><td>الأولى</td>
+                  <td><span class="bd bd-g">نشط</span></td>
+                  <td><div class="actions">
+                    <button class="btn btn-xs btn-o" onclick="openStudentDetail()"><i class="fas fa-eye"></i></button>
+                    <button class="btn btn-xs btn-o" onclick="toast('تعديل','ti')"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-xs btn-amber" onclick="toast('إيقاف الحساب','ti')"><i class="fas fa-ban"></i></button>
+                    <button class="btn btn-xs btn-red" onclick="toast('حذف الطالب؟','te')"><i class="fas fa-trash"></i></button>
+                  </div></td>
+                </tr>
+                <tr>
+                  <td><div style="display:flex;align-items:center;gap:8px;"><div class="av" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6)">سخ</div><span>سارة خالد حسن</span></div></td>
+                  <td>2025002</td><td>هندسة المعلوماتية</td><td>دفعة 2025</td><td>B</td><td>الأولى</td>
+                  <td><span class="bd bd-g">نشط</span></td>
+                  <td><div class="actions">
+                    <button class="btn btn-xs btn-o"><i class="fas fa-eye"></i></button>
+                    <button class="btn btn-xs btn-o"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-xs btn-amber"><i class="fas fa-ban"></i></button>
+                    <button class="btn btn-xs btn-red"><i class="fas fa-trash"></i></button>
+                  </div></td>
+                </tr>
+                <tr>
+                  <td><div style="display:flex;align-items:center;gap:8px;"><div class="av" style="background:linear-gradient(135deg,#7c3aed,#a78bfa)">عي</div><span>عمر إبراهيم يوسف</span></div></td>
+                  <td>2024015</td><td>هندسة مدنية</td><td>دفعة 2024</td><td>A</td><td>الثانية</td>
+                  <td><span class="bd bd-a">معلق</span></td>
+                  <td><div class="actions">
+                    <button class="btn btn-xs btn-o"><i class="fas fa-eye"></i></button>
+                    <button class="btn btn-xs btn-o"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-xs btn-blue"><i class="fas fa-check"></i></button>
+                    <button class="btn btn-xs btn-red"><i class="fas fa-trash"></i></button>
+                  </div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:11px;color:var(--muted);">
+            <span>عرض 1–20 من 2,580</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-o btn-xs">السابق</button>
+              <button class="btn btn-g btn-xs">1</button>
+              <button class="btn btn-o btn-xs">2</button>
+              <button class="btn btn-o btn-xs">3</button>
+              <button class="btn btn-o btn-xs">التالي</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ DOCTORS ═══ -->
+      <div class="pg" id="pg-doctors">
+        <div class="ph ph-row">
+          <div><h2>إدارة الدكاترة</h2><p>إدارة حسابات الدكاترة وتعيين موادهم</p></div>
+          <button class="btn btn-g btn-sm" onclick="openModal('add-doctor-modal')"><i class="fas fa-user-plus"></i> إضافة دكتور</button>
+        </div>
+        <div class="card">
+          <div class="search-bar">
+            <input class="inp" placeholder="ابحث باسم الدكتور...">
+            <select class="inp"><option>كل الأقسام</option><option>هندسة المعلوماتية</option></select>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>الدكتور</th><th>البريد</th><th>القسم</th><th>التخصص</th><th>عدد المواد</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><div style="display:flex;align-items:center;gap:8px;"><div class="av">أخ</div><span>د. أحمد خالد</span></div></td>
+                  <td style="color:var(--muted);font-size:11px;">ahmed@univ.edu</td>
+                  <td>هندسة المعلوماتية</td><td>برمجيات</td><td>3</td>
+                  <td><span class="bd bd-g">نشط</span></td>
+                  <td><div class="actions">
+                    <button class="btn btn-xs btn-o"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-xs btn-amber" onclick="toast('إيقاف الحساب','ti')"><i class="fas fa-ban"></i></button>
+                    <button class="btn btn-xs btn-blue" onclick="toast('إعادة تعيين كلمة المرور','ti')"><i class="fas fa-key"></i></button>
+                    <button class="btn btn-xs btn-red"><i class="fas fa-trash"></i></button>
+                  </div></td>
+                </tr>
+                <tr>
+                  <td><div style="display:flex;align-items:center;gap:8px;"><div class="av" style="background:linear-gradient(135deg,#0f766e,#14b8a6)">سم</div><span>د. سارة محمد</span></div></td>
+                  <td style="color:var(--muted);font-size:11px;">sara@univ.edu</td>
+                  <td>هندسة المعلوماتية</td><td>بنى معطيات</td><td>2</td>
+                  <td><span class="bd bd-g">نشط</span></td>
+                  <td><div class="actions">
+                    <button class="btn btn-xs btn-o"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-xs btn-amber"><i class="fas fa-ban"></i></button>
+                    <button class="btn btn-xs btn-blue"><i class="fas fa-key"></i></button>
+                    <button class="btn btn-xs btn-red"><i class="fas fa-trash"></i></button>
+                  </div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ STAFF ═══ -->
+      <div class="pg" id="pg-staff">
+        <div class="ph ph-row">
+          <div><h2>موظفو الإدارة</h2><p>إدارة الصلاحيات وحسابات الموظفين</p></div>
+          <button class="btn btn-g btn-sm" onclick="openModal('add-staff-modal')"><i class="fas fa-user-plus"></i> إضافة موظف</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div class="card">
+            <div class="card-head"><div class="card-title"><i class="fas fa-users-cog"></i> الموظفون</div></div>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>الموظف</th><th>الدور</th><th>الحالة</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td><div style="display:flex;align-items:center;gap:7px;"><div class="av" style="width:26px;height:26px;font-size:9px;">مأ</div>محمد أمين</div></td><td><span class="bd bd-g">مشرف الكلية</span></td><td><span class="bd bd-g">نشط</span></td><td><button class="btn btn-xs btn-o" onclick="openModal('perms-modal')"><i class="fas fa-shield-alt"></i></button></td></tr>
+                  <tr><td><div style="display:flex;align-items:center;gap:7px;"><div class="av" style="width:26px;height:26px;font-size:9px;background:linear-gradient(135deg,#1d4ed8,#3b82f6)">ره</div>رنا هاشم</div></td><td><span class="bd bd-b">مسجل طلاب</span></td><td><span class="bd bd-g">نشط</span></td><td><button class="btn btn-xs btn-o" onclick="openModal('perms-modal')"><i class="fas fa-shield-alt"></i></button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card" id="perms-card">
+            <div class="card-head"><div class="card-title"><i class="fas fa-shield-alt"></i> صلاحيات: محمد أمين</div></div>
+            <div class="perm-card">
+              <div class="perm-row"><span class="perm-label">إدارة الطلاب</span></div>
+              <div class="perm-items">
+                <span class="perm-item on" onclick="this.classList.toggle('on')">عرض</span>
+                <span class="perm-item on" onclick="this.classList.toggle('on')">إضافة</span>
+                <span class="perm-item on" onclick="this.classList.toggle('on')">تعديل</span>
+                <span class="perm-item" onclick="this.classList.toggle('on')">حذف</span>
+              </div>
+            </div>
+            <div class="perm-card">
+              <div class="perm-row"><span class="perm-label">إدارة المواد</span></div>
+              <div class="perm-items">
+                <span class="perm-item on" onclick="this.classList.toggle('on')">عرض</span>
+                <span class="perm-item on" onclick="this.classList.toggle('on')">إضافة</span>
+                <span class="perm-item" onclick="this.classList.toggle('on')">تعديل</span>
+                <span class="perm-item" onclick="this.classList.toggle('on')">حذف</span>
+              </div>
+            </div>
+            <div class="perm-card">
+              <div class="perm-row"><span class="perm-label">التقارير</span></div>
+              <div class="perm-items">
+                <span class="perm-item on" onclick="this.classList.toggle('on')">عرض</span>
+                <span class="perm-item on" onclick="this.classList.toggle('on')">تصدير PDF</span>
+                <span class="perm-item" onclick="this.classList.toggle('on')">تصدير Excel</span>
+              </div>
+            </div>
+            <div class="perm-card">
+              <div class="perm-row"><span class="perm-label">الإعدادات</span></div>
+              <div class="perm-items">
+                <span class="perm-item" onclick="this.classList.toggle('on')">عرض</span>
+                <span class="perm-item" onclick="this.classList.toggle('on')">تعديل</span>
+              </div>
+            </div>
+            <button class="btn btn-g btn-sm" style="margin-top:8px;" onclick="toast('تم حفظ الصلاحيات ✓','ts')"><i class="fas fa-save"></i> حفظ الصلاحيات</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ ATTENDANCE ═══ -->
+      <div class="pg" id="pg-attendance">
+        <div class="ph"><h2>متابعة الحضور</h2><p>مراقبة جلسات الحضور الحالية والسابقة</p></div>
+        <div class="stat-grid">
+          <div class="sc cg"><div class="si">✅</div><div class="sv">72%</div><div class="sl">نسبة الحضور اليوم</div></div>
+          <div class="sc cr"><div class="si">❌</div><div class="sv">18%</div><div class="sl">نسبة الغياب</div></div>
+          <div class="sc ca"><div class="si">⏰</div><div class="sv">10%</div><div class="sl">نسبة التأخير</div></div>
+          <div class="sc cb"><div class="si">📍</div><div class="sv">94%</div><div class="sl">تحقق GPS</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title"><i class="fas fa-broadcast-tower" style="color:var(--g5)"></i> الجلسات المفتوحة الآن</div>
+            <span class="bd bd-g"><span style="display:inline-block;width:6px;height:6px;background:var(--g5);border-radius:50%;animation:pulse 1s infinite;margin-left:4px;"></span> مباشر</span>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>المادة</th><th>الدكتور</th><th>القاعة</th><th>الوقت</th><th>حضر</th><th>غائب</th><th>متأخر</th><th>الإجراءات</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><b>مقدمة في البرمجة</b></td><td>د. أحمد خالد</td><td>205</td><td>08:00 – 09:30</td>
+                  <td><span class="bd bd-g">35</span></td><td><span class="bd bd-r">3</span></td><td><span class="bd bd-a">2</span></td>
+                  <td><button class="btn btn-xs btn-o" onclick="toast('عرض تفاصيل الجلسة','ti')"><i class="fas fa-eye"></i> تفاصيل</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title"><i class="fas fa-history"></i> سجل الحضور</div>
+          </div>
+          <div class="search-bar">
+            <input class="inp" placeholder="ابحث باسم الطالب أو المادة...">
+            <select class="inp"><option>كل الحالات</option><option>حاضر</option><option>غائب</option><option>متأخر</option></select>
+            <select class="inp"><option>آلية التحقق: الكل</option><option>GPS</option><option>QR</option><option>وجه</option></select>
+            <input class="inp" type="date" style="width:auto;">
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>الطالب</th><th>الرقم</th><th>المادة</th><th>التاريخ</th><th>وقت التسجيل</th><th>الحالة</th><th>التحقق</th></tr></thead>
+              <tbody>
+                <tr><td>أحمد محمد علي</td><td>2025001</td><td>مقدمة في البرمجة</td><td>2025-01-12</td><td>08:05</td><td><span class="bd bd-g">حاضر</span></td><td><span class="bd bd-b"><i class="fas fa-map-marker-alt"></i> GPS</span></td></tr>
+                <tr><td>سارة خالد حسن</td><td>2025002</td><td>مقدمة في البرمجة</td><td>2025-01-12</td><td>08:22</td><td><span class="bd bd-a">متأخر</span></td><td><span class="bd bd-p"><i class="fas fa-qrcode"></i> QR</span></td></tr>
+                <tr><td>عمر إبراهيم يوسف</td><td>2024015</td><td>هياكل البيانات</td><td>2025-01-12</td><td>—</td><td><span class="bd bd-r">غائب</span></td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ REPORTS ═══ -->
+      <div class="pg" id="pg-reports">
+        <div class="ph"><h2>التقارير</h2><p>تقارير الحضور وتصديرها</p></div>
+        <div class="card">
+          <div class="card-head"><div class="card-title"><i class="fas fa-filter"></i> فلتر التقرير</div></div>
+          <div class="form-row">
+            <div class="fg"><label class="lbl">نوع التقرير</label>
+              <select class="inp"><option>يومي</option><option>أسبوعي</option><option>شهري</option><option>فصلي</option><option>سنوي</option></select>
+            </div>
+            <div class="fg"><label class="lbl">القسم</label>
+              <select class="inp"><option>الكل</option><option>هندسة المعلوماتية</option></select>
+            </div>
+            <div class="fg"><label class="lbl">الدفعة</label>
+              <select class="inp"><option>الكل</option><option>دفعة 2025</option></select>
+            </div>
+            <div class="fg"><label class="lbl">المادة</label>
+              <select class="inp"><option>الكل</option><option>مقدمة في البرمجة</option></select>
+            </div>
+            <div class="fg"><label class="lbl">من تاريخ</label><input class="inp" type="date"></div>
+            <div class="fg"><label class="lbl">إلى تاريخ</label><input class="inp" type="date"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-g btn-sm" onclick="toast('جارٍ توليد التقرير...','ti')"><i class="fas fa-search"></i> عرض التقرير</button>
+            <button class="btn btn-red btn-sm" onclick="toast('تصدير PDF...','ti')"><i class="fas fa-file-pdf"></i> PDF</button>
+            <button class="btn btn-blue btn-sm" onclick="toast('تصدير Excel...','ti')"><i class="fas fa-file-excel"></i> Excel</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>اسم الطالب</th><th>الرقم الجامعي</th><th>المادة</th><th>الدكتور</th><th>التاريخ</th><th>وقت الحضور</th><th>الحالة</th><th>نسبة الحضور</th></tr></thead>
+              <tbody>
+                <tr><td>أحمد محمد علي</td><td>2025001</td><td>مقدمة في البرمجة</td><td>د. أحمد خالد</td><td>2025-01-12</td><td>08:05</td><td><span class="bd bd-g">حاضر</span></td><td><div style="display:flex;align-items:center;gap:6px;"><div class="prog-bar" style="width:60px"><div class="prog-fill" style="width:90%"></div></div>90%</div></td></tr>
+                <tr><td>سارة خالد حسن</td><td>2025002</td><td>مقدمة في البرمجة</td><td>د. أحمد خالد</td><td>2025-01-12</td><td>08:22</td><td><span class="bd bd-a">متأخر</span></td><td><div style="display:flex;align-items:center;gap:6px;"><div class="prog-bar" style="width:60px"><div class="prog-fill" style="width:75%"></div></div>75%</div></td></tr>
+                <tr><td>عمر إبراهيم يوسف</td><td>2024015</td><td>هياكل البيانات</td><td>د. سارة محمد</td><td>2025-01-12</td><td>—</td><td><span class="bd bd-r">غائب</span></td><td><div style="display:flex;align-items:center;gap:6px;"><div class="prog-bar" style="width:60px"><div class="prog-fill" style="width:55%;background:linear-gradient(90deg,var(--red),#ef4444)"></div></div>55%</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ AUDIT ═══ -->
+      <div class="pg" id="pg-audit">
+        <div class="ph"><h2>سجل النشاط</h2><p>تتبع جميع العمليات في النظام</p></div>
+        <div class="card">
+          <div class="search-bar">
+            <input class="inp" placeholder="ابحث في السجل...">
+            <select class="inp"><option>كل العمليات</option><option>إضافة</option><option>تعديل</option><option>حذف</option></select>
+            <select class="inp"><option>كل الموظفين</option><option>مدير النظام</option><option>محمد أمين</option></select>
+            <input class="inp" type="date" style="width:auto;">
+          </div>
+          <div id="audit-log">
+            <div class="al-item"><div class="al-dot add"></div><div style="flex:1"><div class="al-text"><b>مدير النظام</b> أضاف طالباً جديداً: أحمد محمد علي (2025001)</div><div class="al-time">اليوم 09:14</div></div><span class="bd bd-g">إضافة</span></div>
+            <div class="al-item"><div class="al-dot edit"></div><div style="flex:1"><div class="al-text"><b>محمد أمين</b> عدّل بيانات المادة: مقدمة في البرمجة — تغيير الدكتور المسؤول</div><div class="al-time">اليوم 08:50</div></div><span class="bd bd-a">تعديل</span></div>
+            <div class="al-item"><div class="al-dot del"></div><div style="flex:1"><div class="al-text"><b>مدير النظام</b> حذف شعبة D من دفعة 2025</div><div class="al-time">أمس 16:30</div></div><span class="bd bd-r">حذف</span></div>
+            <div class="al-item"><div class="al-dot add"></div><div style="flex:1"><div class="al-text"><b>رنا هاشم</b> أضافت دكتوراً جديداً: د. خالد إبراهيم</div><div class="al-time">أمس 14:20</div></div><span class="bd bd-g">إضافة</span></div>
+            <div class="al-item"><div class="al-dot edit"></div><div style="flex:1"><div class="al-text"><b>مدير النظام</b> أوقف حساب الطالب: 2024015</div><div class="al-time">أمس 11:05</div></div><span class="bd bd-a">تعديل</span></div>
+            <div class="al-item"><div class="al-dot add"></div><div style="flex:1"><div class="al-text"><b>محمد أمين</b> أنشأ مادة جديدة: هياكل البيانات (CS201)</div><div class="al-time">2025-01-10 10:00</div></div><span class="bd bd-g">إضافة</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ ARCHIVE ═══ -->
+      <div class="pg" id="pg-archive">
+        <div class="ph"><h2>الأرشيف</h2><p>جميع البيانات المحفوظة من السنوات السابقة</p></div>
+        <div class="tabs">
+          <button class="tab on" onclick="switchTab(this,'arch-tab','students')">الطلاب</button>
+          <button class="tab" onclick="switchTab(this,'arch-tab','batches')">الدفعات المتخرجة</button>
+          <button class="tab" onclick="switchTab(this,'arch-tab','records')">سجلات الحضور</button>
+        </div>
+        <div id="arch-tab-students">
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--amber-bg);border:1px solid rgba(251,191,36,.25);border-radius:var(--r);margin-bottom:12px;font-size:11px;color:var(--amber);">
+              <i class="fas fa-lock"></i> الحذف من الأرشيف يتطلب صلاحية مدير النظام فقط
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>الطالب</th><th>الرقم الجامعي</th><th>القسم</th><th>الدفعة</th><th>السنة الدراسية</th><th>حالة الأرشفة</th></tr></thead>
+                <tbody>
+                  <tr><td>محمد علي حسن</td><td>2020001</td><td>هندسة مدنية</td><td>دفعة 2020</td><td>2023–2024</td><td><span class="bd bd-b">متخرج</span></td></tr>
+                  <tr><td>لينا أحمد سعيد</td><td>2020045</td><td>هندسة المعلوماتية</td><td>دفعة 2020</td><td>2023–2024</td><td><span class="bd bd-b">متخرج</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div id="arch-tab-batches" style="display:none;">
+          <div class="card">
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>الدفعة</th><th>القسم</th><th>سنة التخرج</th><th>عدد المتخرجين</th></tr></thead>
+                <tbody>
+                  <tr><td><b>دفعة 2020</b></td><td>هندسة المعلوماتية</td><td>2024–2025</td><td>112</td></tr>
+                  <tr><td><b>دفعة 2019</b></td><td>هندسة مدنية</td><td>2023–2024</td><td>98</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div id="arch-tab-records" style="display:none;">
+          <div class="empty"><i class="fas fa-database"></i><p>سجلات الحضور للسنوات السابقة ستظهر هنا</p></div>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /shell -->
+</div><!-- /app -->
+
+<!-- ═══════ MODALS ═══════ -->
+
+<!-- Add Student -->
+<div class="ov" id="add-student-modal">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <div class="modal-title"><i class="fas fa-user-plus" style="color:var(--g4)"></i> إضافة طالب جديد</div>
+      <button class="modal-close" onclick="closeModal('add-student-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label class="lbl"><span class="req">*</span> الاسم الكامل</label><input class="inp" placeholder="الاسم الرباعي"></div>
+      <div class="fg"><label class="lbl"><span class="req">*</span> الرقم الجامعي</label><input class="inp" placeholder="2025001"></div>
+      <div class="fg"><label class="lbl">العمر</label><input class="inp" type="number" placeholder="20"></div>
+      <div class="fg"><label class="lbl"><span class="req">*</span> البريد الإلكتروني</label><input class="inp" type="email" placeholder="student@univ.edu"></div>
+      <div class="fg"><label class="lbl"><span class="req">*</span> القسم</label><select class="inp"><option>اختر القسم</option><option>هندسة المعلوماتية</option><option>هندسة مدنية</option></select></div>
+      <div class="fg"><label class="lbl"><span class="req">*</span> التخصص</label><select class="inp"><option>اختر التخصص</option><option>تقانة المعلومات</option></select></div>
+      <div class="fg"><label class="lbl"><span class="req">*</span> السنة الدراسية</label><select class="inp"><option>الأولى</option><option>الثانية</option><option>الثالثة</option><option>الرابعة</option><option>الخامسة</option></select></div>
+      <div class="fg"><label class="lbl"><span class="req">*</span> الدفعة</label><select class="inp"><option>دفعة 2025</option><option>دفعة 2024</option></select></div>
+      <div class="fg"><label class="lbl"><span class="req">*</span> الشعبة</label><select class="inp"><option>A</option><option>B</option><option>C</option></select></div>
+      <div class="fg"><label class="lbl">كلمة المرور الأولية</label><input class="inp" type="password" placeholder="••••••••"></div>
+    </div>
+    <div class="btn-row" style="margin-top:4px;">
+      <button class="btn btn-g" onclick="toast('تم إضافة الطالب بنجاح ✓','ts');closeModal('add-student-modal')"><i class="fas fa-check"></i> إضافة الطالب</button>
+      <button class="btn btn-o btn-sm" onclick="closeModal('add-student-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Doctor -->
+<div class="ov" id="add-doctor-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title"><i class="fas fa-chalkboard-teacher" style="color:var(--g4)"></i> إضافة دكتور جديد</div>
+      <button class="modal-close" onclick="closeModal('add-doctor-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="fg"><label class="lbl"><span class="req">*</span> الاسم الكامل</label><input class="inp" placeholder="د. الاسم الكامل"></div>
+    <div class="fg"><label class="lbl"><span class="req">*</span> البريد الإلكتروني</label><input class="inp" type="email" placeholder="doctor@univ.edu"></div>
+    <div class="fg"><label class="lbl"><span class="req">*</span> كلمة المرور</label><input class="inp" type="password" placeholder="••••••••"></div>
+    <div class="form-row">
+      <div class="fg"><label class="lbl"><span class="req">*</span> القسم</label><select class="inp"><option>هندسة المعلوماتية</option><option>هندسة مدنية</option></select></div>
+      <div class="fg"><label class="lbl">التخصص الأكاديمي</label><input class="inp" placeholder="مثال: برمجيات"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="toast('تم إضافة الدكتور ✓','ts');closeModal('add-doctor-modal')"><i class="fas fa-check"></i> إضافة</button>
+      <button class="btn btn-o btn-sm" onclick="closeModal('add-doctor-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Subject -->
+<div class="ov" id="add-subject-modal">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <div class="modal-title"><i class="fas fa-book-medical" style="color:var(--g4)"></i> إضافة مادة دراسية</div>
+      <button class="modal-close" onclick="closeModal('add-subject-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label class="lbl"><span class="req">*</span> اسم المادة</label><input class="inp" placeholder="مثال: مقدمة في البرمجة"></div>
+      <div class="fg"><label class="lbl"><span class="req">*</span> رمز المادة</label><input class="inp" placeholder="CS101"></div>
+      <div class="fg"><label class="lbl">رقم المادة</label><input class="inp" placeholder="101"></div>
+      <div class="fg"><label class="lbl">عدد الساعات</label><input class="inp" type="number" placeholder="3"></div>
+      <div class="fg"><label class="lbl"><span class="req">*</span> القسم</label><select class="inp"><option>هندسة المعلوماتية</option></select></div>
+      <div class="fg"><label class="lbl">التخصص</label><select class="inp"><option>تقانة المعلومات</option></select></div>
+      <div class="fg"><label class="lbl">السنة الدراسية</label><select class="inp"><option>الأولى</option><option>الثانية</option><option>الثالثة</option></select></div>
+      <div class="fg"><label class="lbl">الشعبة</label><select class="inp"><option>الكل</option><option>A</option><option>B</option><option>C</option></select></div>
+    </div>
+    <div class="fg"><label class="lbl">الدكتور المسؤول</label><select class="inp"><option>اختر الدكتور</option><option>د. أحمد خالد</option><option>د. سارة محمد</option></select></div>
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="toast('تم إضافة المادة ✓','ts');closeModal('add-subject-modal')"><i class="fas fa-check"></i> إضافة المادة</button>
+      <button class="btn btn-o btn-sm" onclick="closeModal('add-subject-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Lecture / Schedule -->
+<div class="ov" id="add-lecture-modal">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <div class="modal-title"><i class="fas fa-calendar-plus" style="color:var(--g4)"></i> إضافة محاضرة للجدول</div>
+      <button class="modal-close" onclick="closeModal('add-lecture-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label class="lbl"><span class="req">*</span> المادة</label><select class="inp"><option>مقدمة في البرمجة</option><option>هياكل البيانات</option></select></div>
+      <div class="fg"><label class="lbl"><span class="req">*</span> الدكتور</label><select class="inp"><option>د. أحمد خالد</option><option>د. سارة محمد</option></select></div>
+      <div class="fg"><label class="lbl"><span class="req">*</span> اليوم</label><select class="inp"><option>الأحد</option><option>الاثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option></select></div>
+      <div class="fg"><label class="lbl">وقت البداية</label><input class="inp" type="time" value="08:00"></div>
+      <div class="fg"><label class="lbl">وقت النهاية</label><input class="inp" type="time" value="09:30"></div>
+      <div class="fg"><label class="lbl"><span class="req">*</span> القاعة</label><select class="inp"><option>قاعة 205</option><option>قاعة 101</option><option>مدرج A</option></select></div>
+      <div class="fg"><label class="lbl"><span class="req">*</span> المبنى</label><select class="inp"><option>كلية الهندسة</option><option>المبنى الرئيسي</option></select></div>
+      <div class="fg"><label class="lbl">الدفعة</label><select class="inp"><option>دفعة 2025</option><option>دفعة 2024</option></select></div>
+    </div>
+    <div class="fg"><label class="lbl">موقع GPS للقاعة (اختياري)</label><input class="inp" placeholder="33.5138, 36.2765"></div>
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="toast('تم إضافة المحاضرة للجدول ✓','ts');closeModal('add-lecture-modal')"><i class="fas fa-check"></i> إضافة للجدول</button>
+      <button class="btn btn-o btn-sm" onclick="closeModal('add-lecture-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Building -->
+<div class="ov" id="add-building-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title"><i class="fas fa-building" style="color:var(--g4)"></i> إضافة مبنى</div>
+      <button class="modal-close" onclick="closeModal('add-building-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="fg"><label class="lbl"><span class="req">*</span> اسم المبنى</label><input class="inp" placeholder="مثال: المبنى الرئيسي"></div>
+    <div class="form-row">
+      <div class="fg"><label class="lbl">عدد الطوابق</label><input class="inp" type="number" placeholder="4"></div>
+      <div class="fg"><label class="lbl">الوصف</label><input class="inp" placeholder="وصف اختياري"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="toast('تم إضافة المبنى ✓','ts');closeModal('add-building-modal')"><i class="fas fa-check"></i> إضافة</button>
+      <button class="btn btn-o btn-sm" onclick="closeModal('add-building-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Room -->
+<div class="ov" id="add-room-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title"><i class="fas fa-door-open" style="color:var(--g4)"></i> إضافة قاعة</div>
+      <button class="modal-close" onclick="closeModal('add-room-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label class="lbl"><span class="req">*</span> رقم القاعة</label><input class="inp" placeholder="205"></div>
+      <div class="fg"><label class="lbl"><span class="req">*</span> اسم القاعة</label><input class="inp" placeholder="قاعة أ-205"></div>
+      <div class="fg"><label class="lbl"><span class="req">*</span> المبنى</label><select class="inp"><option>المبنى الرئيسي</option><option>كلية الهندسة</option></select></div>
+      <div class="fg"><label class="lbl">النوع</label><select class="inp"><option>قاعة</option><option>مدرج</option><option>مخبر</option></select></div>
+    </div>
+    <div class="fg"><label class="lbl">السعة الاستيعابية</label><input class="inp" type="number" placeholder="50"></div>
+    <div class="fg"><label class="lbl"><i class="fas fa-map-marker-alt" style="color:var(--g4)"></i> موقع GPS</label><input class="inp" placeholder="33.5138, 36.2765"></div>
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="toast('تم إضافة القاعة ✓','ts');closeModal('add-room-modal')"><i class="fas fa-check"></i> إضافة</button>
+      <button class="btn btn-o btn-sm" onclick="closeModal('add-room-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add College -->
+<div class="ov" id="add-college-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title"><i class="fas fa-school" style="color:var(--g4)"></i> إضافة كلية</div>
+      <button class="modal-close" onclick="closeModal('add-college-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="fg"><label class="lbl"><span class="req">*</span> اسم الكلية</label><input class="inp" placeholder="مثال: كلية الهندسة"></div>
+    <div class="fg"><label class="lbl">النوع</label><select class="inp"><option>كلية</option><option>معهد</option><option>مركز تعليمي</option></select></div>
+    <div class="fg"><label class="lbl">الوصف</label><textarea class="inp" rows="2" placeholder="وصف مختصر..."></textarea></div>
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="toast('تم إضافة الكلية ✓','ts');closeModal('add-college-modal')"><i class="fas fa-check"></i> إضافة</button>
+      <button class="btn btn-o btn-sm" onclick="closeModal('add-college-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Dept -->
+<div class="ov" id="add-dept-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title"><i class="fas fa-sitemap" style="color:var(--g4)"></i> إضافة قسم</div>
+      <button class="modal-close" onclick="closeModal('add-dept-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="fg"><label class="lbl"><span class="req">*</span> اسم القسم</label><input class="inp" placeholder="مثال: هندسة المعلوماتية"></div>
+    <div class="fg"><label class="lbl"><span class="req">*</span> الكلية</label><select class="inp"><option>كلية الهندسة</option><option>كلية الطب</option></select></div>
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="toast('تم إضافة القسم ✓','ts');closeModal('add-dept-modal')"><i class="fas fa-check"></i> إضافة</button>
+      <button class="btn btn-o btn-sm" onclick="closeModal('add-dept-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Specialty -->
+<div class="ov" id="add-spec-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title"><i class="fas fa-layer-group" style="color:var(--g4)"></i> إضافة تخصص</div>
+      <button class="modal-close" onclick="closeModal('add-spec-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="fg"><label class="lbl"><span class="req">*</span> اسم التخصص</label><input class="inp" placeholder="مثال: تقانة المعلومات"></div>
+    <div class="form-row">
+      <div class="fg"><label class="lbl"><span class="req">*</span> القسم</label><select class="inp"><option>هندسة المعلوماتية</option></select></div>
+      <div class="fg"><label class="lbl">سنوات الدراسة</label><select class="inp"><option>4 سنوات</option><option>5 سنوات</option><option>6 سنوات</option></select></div>
+    </div>
+    <div class="sb-section" style="padding:0 0 8px;margin-bottom:8px;">عدد الشعب لكل سنة</div>
+    <div class="form-row-3">
+      <div class="fg"><label class="lbl">السنة الأولى</label><input class="inp" type="number" value="3" min="1"></div>
+      <div class="fg"><label class="lbl">السنة الثانية</label><input class="inp" type="number" value="3" min="1"></div>
+      <div class="fg"><label class="lbl">السنة الثالثة</label><input class="inp" type="number" value="2" min="1"></div>
+      <div class="fg"><label class="lbl">السنة الرابعة</label><input class="inp" type="number" value="2" min="1"></div>
+      <div class="fg"><label class="lbl">السنة الخامسة</label><input class="inp" type="number" value="1" min="1"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="toast('تم إضافة التخصص ✓','ts');closeModal('add-spec-modal')"><i class="fas fa-check"></i> إضافة</button>
+      <button class="btn btn-o btn-sm" onclick="closeModal('add-spec-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Batch -->
+<div class="ov" id="add-batch-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title"><i class="fas fa-users-class" style="color:var(--g4)"></i> إضافة دفعة</div>
+      <button class="modal-close" onclick="closeModal('add-batch-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label class="lbl"><span class="req">*</span> اسم الدفعة</label><input class="inp" placeholder="مثال: دفعة 2026"></div>
+      <div class="fg"><label class="lbl">سنة الدخول</label><input class="inp" type="number" placeholder="2026"></div>
+      <div class="fg"><label class="lbl"><span class="req">*</span> القسم</label><select class="inp"><option>هندسة المعلوماتية</option></select></div>
+      <div class="fg"><label class="lbl">التخصص</label><select class="inp"><option>تقانة المعلومات</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label class="lbl">السنة الدراسية الحالية</label><select class="inp"><option>الأولى</option><option>الثانية</option></select></div>
+      <div class="fg"><label class="lbl">عدد الطلاب التقريبي</label><input class="inp" type="number" placeholder="120"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="toast('تم إضافة الدفعة ✓','ts');closeModal('add-batch-modal')"><i class="fas fa-check"></i> إضافة</button>
+      <button class="btn btn-o btn-sm" onclick="closeModal('add-batch-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Section -->
+<div class="ov" id="add-section-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title"><i class="fas fa-object-group" style="color:var(--g4)"></i> إضافة شعبة</div>
+      <button class="modal-close" onclick="closeModal('add-section-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="fg"><label class="lbl"><span class="req">*</span> رمز الشعبة</label><input class="inp" placeholder="A" style="text-transform:uppercase;"></div>
+    <div class="fg"><label class="lbl"><span class="req">*</span> الدفعة</label><select class="inp"><option>دفعة 2025</option><option>دفعة 2024</option></select></div>
+    <div class="fg"><label class="lbl">المادة المرتبطة</label><select class="inp"><option>مقدمة في البرمجة</option><option>هياكل البيانات</option></select></div>
+    <div class="fg"><label class="lbl">الدكتور المعيّن</label><select class="inp"><option>د. أحمد خالد</option><option>د. سارة محمد</option></select></div>
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="toast('تم إضافة الشعبة ✓','ts');closeModal('add-section-modal')"><i class="fas fa-check"></i> إضافة</button>
+      <button class="btn btn-o btn-sm" onclick="closeModal('add-section-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Staff -->
+<div class="ov" id="add-staff-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title"><i class="fas fa-user-tie" style="color:var(--g4)"></i> إضافة موظف إداري</div>
+      <button class="modal-close" onclick="closeModal('add-staff-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="fg"><label class="lbl"><span class="req">*</span> الاسم الكامل</label><input class="inp" placeholder="الاسم الكامل"></div>
+    <div class="fg"><label class="lbl"><span class="req">*</span> البريد الإلكتروني</label><input class="inp" type="email" placeholder="staff@univ.edu"></div>
+    <div class="fg"><label class="lbl"><span class="req">*</span> كلمة المرور</label><input class="inp" type="password" placeholder="••••••••"></div>
+    <div class="fg"><label class="lbl">الدور</label><select class="inp"><option>مشرف الكلية</option><option>مسجل طلاب</option><option>منسق أكاديمي</option><option>مدير قسم</option></select></div>
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="toast('تم إضافة الموظف ✓','ts');closeModal('add-staff-modal')"><i class="fas fa-check"></i> إضافة</button>
+      <button class="btn btn-o btn-sm" onclick="closeModal('add-staff-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Student Detail -->
+<div class="ov" id="student-detail-modal">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <div class="modal-title"><i class="fas fa-user-graduate" style="color:var(--g4)"></i> ملف الطالب</div>
+      <button class="modal-close" onclick="closeModal('student-detail-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;padding:14px;background:var(--bg2);border-radius:var(--r);margin-bottom:16px;">
+      <div class="av" style="width:56px;height:56px;font-size:20px;">أم</div>
+      <div>
+        <div style="font-size:16px;font-weight:700;">أحمد محمد علي</div>
+        <div style="font-size:12px;color:var(--muted);">الرقم الجامعي: 2025001</div>
+        <div style="margin-top:6px;"><span class="bd bd-g">نشط</span></div>
+      </div>
+    </div>
+    <div class="info-row"><span class="info-label">القسم</span><span class="info-value">هندسة المعلوماتية</span></div>
+    <div class="info-row"><span class="info-label">التخصص</span><span class="info-value">تقانة المعلومات</span></div>
+    <div class="info-row"><span class="info-label">الدفعة</span><span class="info-value">دفعة 2025</span></div>
+    <div class="info-row"><span class="info-label">الشعبة</span><span class="info-value">A</span></div>
+    <div class="info-row"><span class="info-label">السنة الدراسية</span><span class="info-value">الأولى</span></div>
+    <div class="info-row"><span class="info-label">البريد الإلكتروني</span><span class="info-value">ahmed@univ.edu</span></div>
+    <div class="info-row"><span class="info-label">نسبة الحضور</span><span class="info-value"><div style="display:flex;align-items:center;gap:8px;"><div class="prog-bar" style="width:100px"><div class="prog-fill" style="width:90%"></div></div><b style="color:var(--g5)">90%</b></div></span></div>
+    <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;">
+      <button class="btn btn-o btn-sm"><i class="fas fa-edit"></i> تعديل البيانات</button>
+      <button class="btn btn-amber btn-sm" onclick="toast('تم إيقاف الحساب مؤقتاً','ti')"><i class="fas fa-ban"></i> إيقاف الحساب</button>
+      <button class="btn btn-blue btn-sm" onclick="toast('تم إعادة تعيين كلمة المرور','ti')"><i class="fas fa-key"></i> إعادة تعيين كلمة المرور</button>
+      <button class="btn btn-red btn-sm" onclick="toast('سيتم حذف الطالب نهائياً','te')"><i class="fas fa-trash"></i> حذف الحساب</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast-el"></div>
+
+<script>
+// ── DEMO LOGIN ──
+function doLogin(){
+  const e=document.getElementById('a-email').value.trim();
+  const p=document.getElementById('a-pass').value;
+  if(!e||!p){toast('أدخل البريد وكلمة المرور','te');return;}
+  document.getElementById('auth-section').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('tb-date').textContent=new Date().toLocaleDateString('ar-SY',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  loadHomeStats();
+}
+function doLogout(){
+  document.getElementById('app').style.display='none';
+  document.getElementById('auth-section').style.display='';
+}
+function togglePw(){
+  const inp=document.getElementById('a-pass');
+  const icon=document.getElementById('pw-eye');
+  if(inp.type==='password'){inp.type='text';icon.className='fas fa-eye-slash';}
+  else{inp.type='password';icon.className='fas fa-eye';}
+}
+
+// ── HOME STATS (demo) ──
+function loadHomeStats(){
+  document.getElementById('h-students').textContent='2,580';
+  document.getElementById('h-doctors').textContent='148';
+  document.getElementById('h-subjects').textContent='312';
+  document.getElementById('h-colleges').textContent='6';
+}
+
+// ── NAV ──
+const pageTitles={
+  home:'لوحة التحكم',settings:'إعدادات الجامعة',buildings:'المباني والقاعات',
+  colleges:'الكليات والأقسام',specialties:'التخصصات والسنوات',batches:'الدفعات والشعب',
+  subjects:'المواد الدراسية',schedule:'الجداول الدراسية',students:'إدارة الطلاب',
+  doctors:'إدارة الدكاترة',staff:'موظفو الإدارة',attendance:'متابعة الحضور',
+  reports:'التقارير',audit:'سجل النشاط',archive:'الأرشيف'
+};
+function go(id){
+  document.querySelectorAll('.pg').forEach(p=>{p.classList.remove('on');});
+  const pg=document.getElementById('pg-'+id);
+  if(pg)pg.classList.add('on');
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  // find matching nav item
+  document.querySelectorAll('.ni').forEach(n=>{
+    if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'"))n.classList.add('on');
   });
+  document.getElementById('tb-t').textContent=pageTitles[id]||id;
+  closeSb();
 }
 
-function setStatus(i, type, msg) {
-  const el = document.getElementById('status_' + i);
-  el.className = 'status ' + type;
-  el.innerText = msg;
+// ── SIDEBAR ──
+function openSb(){
+  document.getElementById('sb').classList.add('open');
+  document.getElementById('sb-ov').classList.add('vis');
+}
+function closeSb(){
+  document.getElementById('sb').classList.remove('open');
+  document.getElementById('sb-ov').classList.remove('vis');
 }
 
-async function importAll() {
-  const btn = document.getElementById('mainBtn');
-  btn.disabled = true;
-  btn.innerText = '⏳ جاري الاستيراد...';
-
-  // جلب الأسماء الموجودة
-  const { data: existing } = await _client.from('restaurants').select('name');
-  const existingNames = (existing || []).map(r => r.name);
-
-  let added = 0, skipped = 0, failed = 0;
-
-  for (let i = 0; i < RESTAURANTS.length; i++) {
-    const r = RESTAURANTS[i];
-    setStatus(i, 'pending', '⏳ جاري الإضافة...');
-
-    if (existingNames.includes(r.name)) {
-      setStatus(i, 'exists', '✅ موجود مسبقاً — تم التخطي');
-      skipped++;
-      continue;
-    }
-
-    const payload = {
-      name:            r.name,
-      branch:          r.branch,
-      logo:            r.logo,
-      delivery_fee:    r.delivery_fee,
-      open_time:       r.open_time,
-      close_time:      r.close_time,
-      contract:        r.contract,
-      restaurant_menu: r.restaurant_menu,
-      profit_percent:  r.profit_percent,
-      maps_url:        r.maps_url,
-      specialty_type:  r.specialty_type,
-      profit_history:  r.profit_history,
-    };
-
-    const { error } = await _client.from('restaurants').insert([payload]);
-
-    if (error) {
-      setStatus(i, 'error', '❌ فشل: ' + error.message);
-      failed++;
-    } else {
-      const items = r.restaurant_menu.filter(m => m.type === 'item').length;
-      setStatus(i, 'success', `✅ تمت الإضافة — ${items} منتج`);
-      added++;
-    }
-  }
-
-  // ملخص
-  const sumDiv = document.getElementById('summary');
-  sumDiv.style.display = 'block';
-  document.getElementById('sumContent').innerHTML = `
-    <div class="sum-row"><span>تمت إضافتهم</span><span class="ok">${added} مطعم ✅</span></div>
-    <div class="sum-row"><span>موجودون مسبقاً</span><span class="skip">${skipped} مطعم</span></div>
-    <div class="sum-row"><span>فشل الإضافة</span><span class="err">${failed} مطعم</span></div>
-    <div class="sum-row" style="margin-top:8px; font-weight:bold;"><span>المجموع</span><span>${RESTAURANTS.length} مطعم</span></div>
-  `;
-
-  btn.innerText = added > 0 ? `✅ تمت إضافة ${added} مطعم — افتح لوحة الإدارة!` : '⚠️ لم يُضف أي مطعم جديد';
-  btn.style.background = added > 0 ? '#2ecc71' : '#e74c3c';
-  btn.style.color = '#000';
-
-  sumDiv.scrollIntoView({ behavior: 'smooth' });
+// ── TABS ──
+function switchTab(btn, prefix, id){
+  // hide all
+  document.querySelectorAll('[id^="'+prefix+'-"]').forEach(el=>el.style.display='none');
+  document.getElementById(prefix+'-'+id).style.display='block';
+  btn.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
 }
 
-buildCards();
+// ── MODALS ──
+function openModal(id){document.getElementById(id).classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+function openStudentDetail(){openModal('student-detail-modal');}
+
+// close modal on backdrop click
+document.addEventListener('click',function(e){
+  if(e.target.classList.contains('ov'))e.target.classList.remove('show');
+});
+
+// ── COLLEGE SELECT ──
+function selectCollege(el,name){
+  document.querySelectorAll('#colleges-list .cp').forEach(c=>{c.style.borderColor='';});
+  el.style.borderColor='var(--border3)';
+  document.getElementById('selected-college').textContent=name;
+}
+
+// ── SEM PILLS ──
+document.querySelectorAll('.sem-pill').forEach(p=>{
+  p.addEventListener('click',function(){
+    this.closest('.sem-pills').querySelectorAll('.sem-pill').forEach(x=>x.classList.remove('on'));
+    this.classList.add('on');
+  });
+});
+
+// ── TOAST ──
+function toast(msg,type='ti'){
+  const el=document.getElementById('toast-el');
+  const icons={ts:'fa-check-circle',te:'fa-exclamation-circle',ti:'fa-info-circle'};
+  const classes={ts:'toast-s',te:'toast-e',ti:'toast-i'};
+  el.innerHTML=`<i class="fas ${icons[type]||'fa-info-circle'}"></i> ${msg}`;
+  el.className='toast show '+(classes[type]||'toast-i');
+  setTimeout(()=>el.classList.remove('show'),3500);
+}
+
+// initial date
+document.addEventListener('DOMContentLoaded',function(){
+  document.getElementById('tb-date').textContent=new Date().toLocaleDateString('ar-SY',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+});
 </script>
 </body>
 </html>
